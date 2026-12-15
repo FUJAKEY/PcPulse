@@ -6,7 +6,7 @@ cd "$(dirname "$0")"
 VERSION="${VERSION:-1.0.0}"
 CODE="${VERSION_CODE:-1}"
 
-command -v xcodegen >/dev/null || brew install xcodegen
+command -v xcodegen >/dev/null || brew install xcodegen   # CI puts a prebuilt xcodegen on PATH
 python3 gen_strings.py
 xcodegen generate
 
