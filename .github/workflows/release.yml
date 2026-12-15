@@ -1,14 +1,20 @@
 name: Release
 
 # Push a tag like v1.2.0 -> builds PcPulse.exe + PcPulse.apk and publishes a GitHub Release.
-# "Run workflow" (manual) only builds and attaches the files as workflow artifacts.
+# Pushes to branches / pull requests / manual runs only build and attach the files as workflow artifacts.
 on:
   push:
-    tags: ["v*"]
+    branches: ["**"]   # every push: build + test, files are kept as workflow artifacts
+    tags: ["v*"]       # v1.2.3 tags: build + publish a GitHub Release
+  pull_request:
   workflow_dispatch:
 
 permissions:
   contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   version:
@@ -22,7 +28,7 @@ jobs:
           if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
             V="${GITHUB_REF#refs/tags/v}"
           else
-            V="0.0.0"
+            V="1.0.0"   # branch / manual builds
           fi
           if ! [[ "$V" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
             echo "Tag must look like v1.2.3 (got '$V')"; exit 1
@@ -30,7 +36,9 @@ jobs:
           CORE="${V%%-*}"
           IFS=. read -r MA MI PA <<< "$CORE"
           echo "version=$CORE" >> "$GITHUB_OUTPUT"
-          echo "code=$((MA * 10000 + MI * 100 + PA))" >> "$GITHUB_OUTPUT"
+          CODE=$((MA * 10000 + MI * 100 + PA))
+          [ "$CODE" -ge 1 ] || CODE=1
+          echo "code=$CODE" >> "$GITHUB_OUTPUT"
 
   windows:
     needs: version

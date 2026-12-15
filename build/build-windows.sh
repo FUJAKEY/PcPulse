@@ -6,7 +6,8 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 VERSION="${VERSION:-1.0.0}"
 export DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1
 command -v dotnet >/dev/null || export PATH="$PATH:/opt/dotnet"
-export DOTNET_ROOT="${DOTNET_ROOT:-/opt/dotnet}"
+if [ -z "${DOTNET_ROOT:-}" ]; then DOTNET_ROOT="$(dirname "$(readlink -f "$(command -v dotnet)")")"; fi
+export DOTNET_ROOT
 
 echo "==> sensor helper (C#, net472 + LibreHardwareMonitor)"
 rm -rf "$ROOT/sensors/out" "$ROOT/sensors/obj" "$ROOT/sensors/bin"
