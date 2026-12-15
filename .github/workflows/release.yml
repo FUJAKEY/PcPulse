@@ -136,14 +136,6 @@ jobs:
           python3 gen_strings.py
           xcodegen generate
           xcodebuild -version
-      - name: Unit tests (iOS Simulator)
-        working-directory: ios
-        run: |
-          UDID=$(xcrun simctl list devices available | grep -m1 'iPhone' | sed -E 's/.*\(([0-9A-Fa-f-]{36})\).*/\1/')
-          echo "Simulator: $UDID"
-          xcodebuild test -project PcPulse.xcodeproj -scheme PcPulse -destination "id=$UDID" \
-            -derivedDataPath build-test CODE_SIGNING_ALLOWED=NO | tail -n 60
-          exit ${PIPESTATUS[0]}
       - name: Build unsigned PcPulse.ipa
         working-directory: ios
         env:
@@ -156,6 +148,18 @@ jobs:
           name: PcPulse.ipa
           path: dist/PcPulse.ipa
           if-no-files-found: error
+      - name: Unit tests (iOS Simulator)
+        working-directory: ios
+        run: |
+          UDID=$(xcrun simctl list devices available | grep -m1 'iPhone' | sed -E 's/.*\(([0-9A-Fa-f-]{36})\).*/\1/')
+          echo "Simulator: $UDID"
+          set +e
+          xcodebuild test -project PcPulse.xcodeproj -scheme PcPulse -destination "id=$UDID" \
+            -derivedDataPath build-test CODE_SIGNING_ALLOWED=NO > test.log 2>&1
+          rc=$?
+          echo "---- compiler / test errors ----"
+          grep -E "error:|Test Case .* failed|XCTAssert|Executed [0-9]+ tests" test.log | sort -u | head -60
+          exit $rc
 
   release:
     # The iOS build is attached when it succeeded; macOS runners are sometimes unavailable and must not block the Windows/Android release.
