@@ -30,3 +30,4 @@ ios/build-test/
 ios/out/
 ios/PcPulse/Info.plist
 *.xcuserdata/
+ios/shots/

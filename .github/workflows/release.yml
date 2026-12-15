@@ -166,6 +166,16 @@ jobs:
           echo "---- compiler / test errors ----"
           grep -E "error:|Test Case .* failed|XCTAssert|Executed [0-9]+ tests" test.log | sort -u | head -60
           exit $rc
+      - name: Screenshots in the iOS Simulator (demo data)
+        continue-on-error: true
+        working-directory: ios
+        run: ./screenshots.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ios-screenshots
+          path: ios/shots/*.png
+          if-no-files-found: ignore
 
   release:
     # The iOS build is attached when it succeeded; macOS runners are sometimes unavailable and must not block the Windows/Android release.
