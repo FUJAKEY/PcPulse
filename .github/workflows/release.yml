@@ -124,7 +124,8 @@ jobs:
 
   ios:
     needs: version
-    runs-on: macos-15
+    runs-on: macos-15-intel
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - name: Install XcodeGen
@@ -157,7 +158,8 @@ jobs:
           if-no-files-found: error
 
   release:
-    if: startsWith(github.ref, 'refs/tags/v')
+    # The iOS build is attached when it succeeded; macOS runners are sometimes unavailable and must not block the Windows/Android release.
+    if: always() && startsWith(github.ref, 'refs/tags/v') && needs.windows.result == 'success' && needs.android.result == 'success'
     needs: [version, windows, android, ios]
     runs-on: ubuntu-latest
     permissions:
@@ -169,7 +171,7 @@ jobs:
           merge-multiple: true
       - name: Checksums
         working-directory: dist
-        run: sha256sum PcPulse.exe PcPulse.apk PcPulse.ipa | tee SHA256SUMS.txt
+        run: sha256sum PcPulse.exe PcPulse.apk $(ls PcPulse.ipa 2>/dev/null) | tee SHA256SUMS.txt
       - name: Notes
         run: |
           {
@@ -177,7 +179,7 @@ jobs:
             echo
             echo "- \`PcPulse.exe\` — Windows 10/11 x64"
             echo "- \`PcPulse.apk\` — Android 8.0+, universal (arm64-v8a, armeabi-v7a, x86, x86_64)"
-            echo "- \`PcPulse.ipa\` — iPhone / iPad, iOS 16+. **Unsigned**: install it with AltStore, Sideloadly or TrollStore (they sign it with your Apple ID); it cannot be installed by double-clicking."
+            if [ -f dist/PcPulse.ipa ]; then echo "- \`PcPulse.ipa\` — iPhone / iPad, iOS 16+. **Unsigned**: install it with AltStore, Sideloadly or TrollStore (they sign it with your Apple ID); it cannot be installed by double-clicking."; fi
             echo
             echo "Run PcPulse.exe on your PC, join the same Wi-Fi network on your phone and scan the QR code from the Android app."
             echo
