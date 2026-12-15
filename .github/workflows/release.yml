@@ -73,9 +73,17 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
-      - uses: android-actions/setup-android@v3
-      - name: Install Android platform and build tools
-        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - name: Android SDK (preinstalled on the runner) - accept licenses, make sure platform 35 exists
+        run: |
+          echo "ANDROID_HOME=${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          SDK="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          LIC="$SDK/licenses"
+          (mkdir -p "$LIC" && printf '\n24333f8a63b6825ea9c5514f83c2829b004d1fee\nd56f5187479451eabf01fb78af6dfcb131a6481e\n' > "$LIC/android-sdk-license") \
+            || (sudo mkdir -p "$LIC" && printf '\n24333f8a63b6825ea9c5514f83c2829b004d1fee\nd56f5187479451eabf01fb78af6dfcb131a6481e\n' | sudo tee "$LIC/android-sdk-license" > /dev/null)
+          ls "$SDK/platforms" "$SDK/build-tools" || true
+          if [ ! -d "$SDK/platforms/android-35" ] || [ ! -d "$SDK/build-tools/35.0.0" ]; then
+            (yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0") || true
+          fi
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.14.3"
@@ -106,7 +114,7 @@ jobs:
       - name: Verify signature
         run: |
           APK=android/app/build/outputs/apk/release/app-release.apk
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$APK"
+          "$(ls -d ${ANDROID_HOME:-$ANDROID_SDK_ROOT}/build-tools/35.* | sort -V | tail -1)/apksigner" verify --print-certs "$APK"
           mkdir -p dist && cp "$APK" dist/PcPulse.apk
       - uses: actions/upload-artifact@v4
         with:
