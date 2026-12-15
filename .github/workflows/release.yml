@@ -130,9 +130,12 @@ jobs:
       - uses: actions/checkout@v4
       - name: Install XcodeGen (prebuilt release - much faster than brew on the Intel runners)
         run: |
-          curl -fsSL -o xcodegen.zip https://github.com/yonaskolb/XcodeGen/releases/download/2.44.1/xcodegen.zip
-          unzip -q xcodegen.zip -d "$RUNNER_TEMP/xcodegen"
-          echo "$RUNNER_TEMP/xcodegen/xcodegen/bin" >> "$GITHUB_PATH"
+          if curl -fsSL -o xcodegen.zip https://github.com/yonaskolb/XcodeGen/releases/latest/download/xcodegen.zip \
+             && unzip -q xcodegen.zip -d "$RUNNER_TEMP/xcodegen" && [ -x "$RUNNER_TEMP/xcodegen/xcodegen/bin/xcodegen" ]; then
+            echo "$RUNNER_TEMP/xcodegen/xcodegen/bin" >> "$GITHUB_PATH"
+          else
+            echo "prebuilt XcodeGen not available, falling back to brew"; brew install xcodegen
+          fi
       - name: Generate the Xcode project
         working-directory: ios
         run: |
