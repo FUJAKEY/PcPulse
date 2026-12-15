@@ -20,8 +20,10 @@ android {
         applicationId = "app.pcpulse.mobile"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0.0"
+        // CI passes -PappVersion=1.2.3 (taken from the git tag); defaults keep local builds working.
+        val appVersion = (project.findProperty("appVersion") as String?) ?: "1.0.0"
+        versionName = appVersion
+        versionCode = (project.findProperty("appVersionCode") as String?)?.toIntOrNull() ?: 1
         // Pure JVM dependencies only -> the APK is architecture independent (universal).
     }
 
