@@ -18,7 +18,7 @@ const DefaultPort = 47821
 
 // Settings are user-editable options (exposed 1:1 to the desktop UI).
 type Settings struct {
-	Language         string `json:"language"` // ru | en
+	Language         string `json:"language"` // en | ru
 	Theme            string `json:"theme"`
 	Accent           string `json:"accent"`
 	PCName           string `json:"pcName"`
@@ -45,7 +45,7 @@ type Settings struct {
 
 func DefaultSettings() Settings {
 	return Settings{
-		Language: "ru", Theme: "aurora", Accent: "", PCName: "",
+		Language: "en", Theme: "aurora", Accent: "", PCName: "",
 		Port: DefaultPort, QRLifetimeSec: 180, RequireApproval: true,
 		AllowControl: true, AllowPower: true, AllowScreenshot: true, AllowMedia: true,
 		AllowClipboard: true, AllowRun: false, MinimizeToTray: true,
@@ -124,8 +124,8 @@ func (s *Store) sanitize() {
 	if st.UpdateIntervalMs > 5000 {
 		st.UpdateIntervalMs = 5000
 	}
-	if st.Language != "en" {
-		st.Language = "ru"
+	if st.Language != "ru" {
+		st.Language = "en"
 	}
 	if st.TempUnit != "F" {
 		st.TempUnit = "C"

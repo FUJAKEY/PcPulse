@@ -15,7 +15,7 @@ class Store(ctx: Context) {
     val deviceId: String = sp.getString("deviceId", null) ?: UUID.randomUUID().toString().also { sp.edit().putString("deviceId", it).apply() }
 
     var theme by mutableStateOf(sp.getString("theme", "aurora") ?: "aurora")
-    var lang by mutableStateOf(sp.getString("lang", "system") ?: "system")
+    var lang by mutableStateOf(sp.getString("lang", "en") ?: "en")
     var fahrenheit by mutableStateOf(sp.getBoolean("fahrenheit", false))
     var keepScreenOn by mutableStateOf(sp.getBoolean("keepScreenOn", true))
     var haptics by mutableStateOf(sp.getBoolean("haptics", true))

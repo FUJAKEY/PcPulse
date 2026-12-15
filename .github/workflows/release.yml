@@ -128,9 +128,9 @@ jobs:
             echo "- \`PcPulse.exe\` — Windows 10/11 x64"
             echo "- \`PcPulse.apk\` — Android 8.0+, universal (arm64-v8a, armeabi-v7a, x86, x86_64)"
             echo
-            echo "Запустите PcPulse.exe на ПК, подключите телефон к той же Wi-Fi сети и отсканируйте QR-код в приложении."
+            echo "Run PcPulse.exe on your PC, join the same Wi-Fi network on your phone and scan the QR code from the Android app."
             echo
-            echo "SmartScreen может предупредить, что .exe не подписан издателем («Подробнее → Выполнить в любом случае»). Температура CPU на большинстве плат читается только при запуске от имени администратора."
+            echo "Windows SmartScreen may warn that the .exe is not signed by a publisher (More info → Run anyway). CPU temperature needs PcPulse to run as administrator on most motherboards."
             echo
             echo '```'
             cat dist/SHA256SUMS.txt

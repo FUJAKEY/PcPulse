@@ -277,7 +277,7 @@ func (m *Manager) lang() string {
 	if m.Language != nil {
 		return m.Language()
 	}
-	return "ru"
+	return "en"
 }
 
 func (m *Manager) setupTray(url string) {

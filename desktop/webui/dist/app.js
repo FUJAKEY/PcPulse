@@ -42,8 +42,8 @@ const icon = (n, c = '') => `<svg class="${c}" viewBox="0 0 24 24" fill="none" s
 
 // ------------------------------------------------------------------ state / i18n
 const S = { st: null, m: null, page: 'connect', hw: null, logs: [], selftest: null, sparks: {}, firstMetrics: true };
-const langOf = () => (S.st?.settings?.language === 'en' ? 'en' : 'ru');
-const t = k => (I18N[langOf()][k] ?? I18N.ru[k] ?? k);
+const langOf = () => (S.st?.settings?.language === 'ru' ? 'ru' : 'en');
+const t = k => (I18N[langOf()][k] ?? I18N.en[k] ?? I18N.ru[k] ?? k);
 const U = () => langOf() === 'en' ? { gb: 'GB', mb: 'MB', mhz: 'MHz', ghz: 'GHz', w: 'W', rpm: 'RPM', kbs: 'KB/s', mbs: 'MB/s', d: 'd', h: 'h', m: 'm', s: 's' }
                                   : { gb: 'ГБ', mb: 'МБ', mhz: 'МГц', ghz: 'ГГц', w: 'Вт', rpm: 'об/мин', kbs: 'КБ/с', mbs: 'МБ/с', d: 'д', h: 'ч', m: 'м', s: 'с' };
 const num = (v, d = 0) => v == null || isNaN(v) ? '—' : Number(v).toLocaleString(langOf() === 'en' ? 'en-US' : 'ru-RU', { maximumFractionDigits: d, minimumFractionDigits: d });

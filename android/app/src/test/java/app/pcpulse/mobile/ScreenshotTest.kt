@@ -69,7 +69,7 @@ class ScreenshotTest {
         return s
     }
 
-    private fun set(theme: String = "aurora", lang: String = "ru", content: @androidx.compose.runtime.Composable () -> Unit) {
+    private fun set(theme: String = "aurora", lang: String = "en", content: @androidx.compose.runtime.Composable () -> Unit) {
         rule.setContent { CompositionLocalProvider(LocalLang provides lang) { PcPulseTheme(Palettes.byId(theme)) { AppBackground { content() } } } }
     }
 
@@ -83,7 +83,7 @@ class ScreenshotTest {
         val c = ctrl(); val s = fakeSession(c)
         set { MainShell(c, s, {}, {}, {}, {}, {}) }
         shot("10_monitor")
-        listOf("Задачи" to "11_tasks", "Железо" to "12_hardware", "Управление" to "13_control", "Ещё" to "14_settings").forEach { (tab, file) ->
+        listOf("Tasks" to "11_tasks", "Hardware" to "12_hardware", "Control" to "13_control", "More" to "14_settings").forEach { (tab, file) ->
             rule.onNodeWithContentDescription(tab).performClick(); rule.waitForIdle(); shot(file)
         }
     }
@@ -95,7 +95,7 @@ class ScreenshotTest {
 
     @Test fun monitorEnglishCyber() {
         val c = ctrl(); val s = fakeSession(c)
-        set("cyber", "en") { MainShell(c, s, {}, {}, {}, {}, {}) }; shot("21_monitor_cyber_en")
+        set("cyber") { MainShell(c, s, {}, {}, {}, {}, {}) }; shot("21_monitor_cyber")
     }
 
     @Test fun offlineBanner() {
