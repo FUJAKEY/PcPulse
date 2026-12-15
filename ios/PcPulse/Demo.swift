@@ -29,7 +29,10 @@ enum Demo {
 
     static func metrics() -> Metrics {
         var m = Metrics()
-        m.ts = Int64(Date().timeIntervalSince1970 * 1000); m.uptime = 3 * 86400 + 5 * 3600 + 22 * 60
+        let nowMs: Double = Date().timeIntervalSince1970 * 1000
+        m.ts = Int64(nowMs)
+        let up: Int64 = 278_520
+        m.uptime = up
         var cpu = Cpu()
         cpu.name = "AMD Ryzen 7 7800X3D 8-Core Processor"; cpu.load = 41; cpu.mhz = 4680; cpu.baseMhz = 4200
         cpu.tempC = 62; cpu.powerW = 54; cpu.voltage = 1.18; cpu.logical = 16; cpu.physical = 8; cpu.processes = 214; cpu.threads = 3120

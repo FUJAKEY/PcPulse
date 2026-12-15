@@ -38,6 +38,7 @@ struct ConnBanner: View {
     }
 }
 
+@MainActor
 enum Strings {
     static func problemTitle(_ k: PairFailure, _ app: AppModel) -> String {
         switch k {
