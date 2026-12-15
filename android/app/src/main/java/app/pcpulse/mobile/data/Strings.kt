@@ -1,0 +1,168 @@
+package app.pcpulse.mobile.data
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.compositionLocalOf
+
+val LocalLang = compositionLocalOf { "ru" }
+
+@Composable
+fun t(key: String, vararg args: Any): String = tr(LocalLang.current, key, *args)
+
+fun tr(lang: String, key: String, vararg args: Any): String {
+    val raw = (if (lang == "en") EN else RU)[key] ?: RU[key] ?: key
+    return if (args.isEmpty()) raw else try { String.format(raw, *args) } catch (_: Exception) { raw }
+}
+
+private val RU = mapOf(
+    // common
+    "app.name" to "PcPulse", "ok" to "OK", "cancel" to "Отмена", "close" to "Закрыть", "back" to "Назад", "retry" to "Повторить", "save" to "Сохранить",
+    "yes" to "Да", "no" to "Нет", "on" to "Вкл", "off" to "Выкл", "none" to "нет данных", "loading" to "Загрузка…", "delete" to "Удалить", "done" to "Готово",
+    // tabs
+    "tab.monitor" to "Монитор", "tab.tasks" to "Задачи", "tab.hardware" to "Железо", "tab.control" to "Управление", "tab.settings" to "Ещё",
+    // welcome
+    "welcome.title" to "Ваш ПК —\nу вас в кармане", "welcome.sub" to "Нагрузка, частоты и температуры процессора и видеокарты, диспетчер задач и управление ПК с телефона.",
+    "welcome.connect" to "Подключить ПК", "welcome.step1" to "Запустите PcPulse на компьютере", "welcome.step2" to "Подключите телефон к той же Wi-Fi сети", "welcome.step3" to "Отсканируйте QR-код с экрана ПК",
+    "welcome.manual" to "Ввести данные вручную", "welcome.hasPcs" to "Сохранённые компьютеры",
+    // scan
+    "scan.title" to "Сканирование QR-кода", "scan.hint" to "Наведите камеру на QR-код в окне PcPulse на компьютере", "scan.sameNet" to "Телефон и ПК должны быть в одной Wi-Fi сети",
+    "scan.flash" to "Фонарик", "scan.manual" to "Ввести вручную", "scan.noPerm" to "Нужен доступ к камере, чтобы сканировать QR-код", "scan.grant" to "Разрешить камеру",
+    "scan.net.wifi" to "Wi-Fi · %s", "scan.net.none" to "Нет сети", "scan.net.cell" to "Только мобильный интернет", "scan.net.vpn" to "VPN включён",
+    // manual
+    "manual.title" to "Ручное подключение", "manual.ip" to "IP-адрес ПК", "manual.port" to "Порт", "manual.code" to "Код (XXXX-XXXX)", "manual.connect" to "Подключиться",
+    "manual.hint" to "Откройте PcPulse на ПК: IP и код указаны под QR-кодом.",
+    // pairing
+    "pair.title" to "Подключение к ПК", "pair.step.net" to "Проверка сети", "pair.step.find" to "Поиск компьютера", "pair.step.approve" to "Подтвердите на ПК", "pair.step.done" to "Готово",
+    "pair.approveHint" to "На компьютере появится запрос «Разрешить устройство?» — нажмите «Разрешить».", "pair.success" to "ПК подключён", "pair.success.sub" to "Теперь вы можете следить за его состоянием",
+    "pair.open" to "Открыть монитор", "pair.fail" to "Не удалось подключиться", "pair.scanNew" to "Сканировать новый QR", "pair.tryAgain" to "Повторить",
+    "pair.checklist" to "Что проверить", "pair.netInfo" to "Сеть телефона", "pair.pcInfo" to "Адреса ПК",
+    "err.notqr" to "Это не QR-код PcPulse", "err.notqr.d" to "Отсканируйте код из окна приложения PcPulse на компьютере (вкладка «Подключение»).",
+    "err.nonet" to "Нет подключения к сети", "err.nonet.d" to "Телефон не подключён к Wi-Fi. Подключитесь к той же сети, что и компьютер.",
+    "err.cell" to "Телефон не в Wi-Fi сети", "err.cell.d" to "Сейчас используется мобильный интернет. Подключитесь к той же Wi-Fi сети, что и компьютер.",
+    "err.subnet" to "Телефон и ПК в разных сетях", "err.subnet.d" to "Телефон: %1\$s, ПК: %2\$s. Перепроверьте, к какой сети подключены оба устройства, и попробуйте новый QR-код.",
+    "err.unreach" to "Компьютер не отвечает", "err.unreach.d" to "Убедитесь, что PcPulse запущен на ПК, оба устройства в одной сети (не гостевой, без изоляции клиентов), VPN выключен, а брандмауэр Windows разрешает PcPulse. Затем попробуйте новый QR-код.",
+    "err.cert" to "Сертификат не совпал", "err.cert.d" to "Это другой компьютер или сеть подменяет соединение. Обновите QR-код на ПК и отсканируйте его заново.",
+    "err.expired" to "QR-код устарел", "err.expired.d" to "Код одноразовый и действует ограниченное время. Нажмите «Новый QR-код» на ПК и отсканируйте его снова.",
+    "err.invalid" to "Неверный код", "err.invalid.d" to "Код не подошёл (возможно, уже использован). Обновите QR-код на ПК и отсканируйте снова.",
+    "err.denied" to "Подключение отклонено", "err.denied.d" to "Владелец ПК нажал «Отклонить». Повторите попытку и нажмите «Разрешить» на компьютере.",
+    "err.timeout" to "Нет подтверждения на ПК", "err.timeout.d" to "Запрос не был подтверждён вовремя. Повторите и нажмите «Разрешить» в окне PcPulse на компьютере.",
+    "err.busy" to "ПК занят другим подключением", "err.busy.d" to "Сейчас подключается другое устройство. Подождите минуту и обновите QR-код.",
+    "err.other" to "Что-то пошло не так", "err.other.d" to "%s",
+    "check.sameWifi" to "Телефон и ПК подключены к одной Wi-Fi сети", "check.noVpn" to "VPN и мобильный интернет на телефоне выключены", "check.newQr" to "Использован свежий QR-код (нажмите «Новый QR-код» на ПК)", "check.fw" to "Брандмауэр Windows разрешает PcPulse (вкладка «Диагностика» на ПК)", "check.guest" to "Сеть не гостевая и не включена изоляция клиентов",
+    // connection state
+    "conn.connecting" to "Подключение…", "conn.online" to "Онлайн", "conn.reconnecting" to "Переподключение…", "conn.offline" to "Не в сети",
+    "conn.lost.title" to "Соединение с ПК потеряно", "conn.lost.d" to "Проверьте, что телефон по-прежнему в той же сети, что и компьютер. Если сеть менялась — подключитесь заново и попробуйте новый QR-код.",
+    "conn.netchanged" to "Сеть изменилась", "conn.removed" to "ПК удалил это устройство", "conn.removed.d" to "Отсканируйте новый QR-код, чтобы подключиться снова.",
+    "conn.rescan" to "Новый QR-код", "conn.retry" to "Повторить", "conn.pcs" to "Мои ПК",
+    // monitor
+    "mon.cpu" to "Процессор", "mon.gpu" to "Видеокарта", "mon.ram" to "Память", "mon.disks" to "Накопители", "mon.net" to "Сеть", "mon.sensors" to "Вентиляторы и датчики", "mon.battery" to "Батарея",
+    "mon.load" to "Загрузка", "mon.freq" to "Частота", "mon.temp" to "Температура", "mon.power" to "Мощность", "mon.vram" to "Видеопамять", "mon.memclock" to "Память GPU", "mon.fan" to "Вентилятор",
+    "mon.hotspot" to "Hot spot", "mon.cores" to "Ядра", "mon.procs" to "Процессы", "mon.threads" to "Потоки", "mon.used" to "Занято", "mon.free" to "Свободно", "mon.swap" to "Подкачка", "mon.uptime" to "Время работы",
+    "mon.down" to "Приём", "mon.up" to "Передача", "mon.read" to "Чтение", "mon.write" to "Запись", "mon.charging" to "заряжается", "mon.nodata" to "нет данных",
+    "mon.nocputemp" to "Температура процессора недоступна. На ПК запустите PcPulse от имени администратора.", "mon.expand" to "Показать ядра", "mon.collapse" to "Скрыть ядра",
+    "mon.history" to "за 5 минут", "mon.alert.cpu" to "Процессор перегревается: %s", "mon.alert.gpu" to "Видеокарта перегревается: %s", "mon.alert.ram" to "Почти не осталось памяти: %s",
+    // tasks
+    "tasks.title" to "Диспетчер задач", "tasks.search" to "Поиск процесса", "tasks.sort.cpu" to "ЦП", "tasks.sort.gpu" to "ГП", "tasks.sort.mem" to "ОЗУ", "tasks.sort.name" to "Имя", "tasks.sort.pid" to "PID",
+    "tasks.group" to "Группировать", "tasks.count" to "процессов: %d", "tasks.end" to "Завершить задачу", "tasks.endTree" to "Завершить дерево процессов", "tasks.suspend" to "Приостановить", "tasks.resume" to "Возобновить",
+    "tasks.priority" to "Приоритет", "tasks.details" to "Подробности", "tasks.parent" to "Родитель", "tasks.threads" to "Потоков", "tasks.started" to "Запущен", "tasks.path" to "Путь", "tasks.user" to "Пользователь",
+    "tasks.confirm" to "Завершить «%s»?", "tasks.confirm.d" to "Несохранённые данные в программе будут потеряны.", "tasks.done" to "Команда выполнена", "tasks.noPerm" to "Управление процессами отключено в настройках PcPulse на ПК",
+    "tasks.protected" to "Процесс защищён Windows", "tasks.denied" to "Нет прав. Запустите PcPulse на ПК от имени администратора", "tasks.gone" to "Процесс уже завершён", "tasks.empty" to "Ничего не найдено",
+    "prio.idle" to "Низкий", "prio.belownormal" to "Ниже среднего", "prio.normal" to "Обычный", "prio.abovenormal" to "Выше среднего", "prio.high" to "Высокий", "tasks.instances" to "%d шт.",
+    // hardware
+    "hw.title" to "Железо", "hw.cpu" to "Процессор", "hw.gpu" to "Видеокарты", "hw.ram" to "Оперативная память", "hw.disks" to "Накопители", "hw.monitors" to "Мониторы", "hw.system" to "Система",
+    "hw.cores" to "Ядер", "hw.threads" to "Потоков", "hw.maxfreq" to "Макс. частота", "hw.cache" to "Кэш L2 / L3", "hw.socket" to "Сокет", "hw.virt" to "Виртуализация", "hw.driver" to "Драйвер",
+    "hw.vram" to "Видеопамять", "hw.slots" to "Слоты", "hw.type" to "Тип", "hw.speed" to "Частота", "hw.part" to "Модель", "hw.mfg" to "Производитель", "hw.size" to "Объём", "hw.health" to "Состояние",
+    "hw.healthy" to "Исправен", "hw.warning" to "Внимание", "hw.unhealthy" to "Неисправен", "hw.res" to "Разрешение", "hw.refresh" to "Частота обновления", "hw.native" to "Родное разрешение",
+    "hw.diag" to "Диагональ", "hw.depth" to "Глубина цвета", "hw.hdr" to "HDR", "hw.made" to "Выпущен", "hw.serial" to "Серийный номер", "hw.range" to "Диапазон частот", "hw.primary" to "Основной",
+    "hw.os" to "Операционная система", "hw.board" to "Материнская плата", "hw.bios" to "BIOS", "hw.build" to "Сборка", "hw.installed" to "Установлена", "hw.bits" to "бит", "hw.week" to "нед.", "hw.refreshBtn" to "Обновить",
+    // control
+    "ctl.power" to "Питание", "ctl.media" to "Мультимедиа", "ctl.screen" to "Экран ПК", "ctl.clip" to "Буфер обмена", "ctl.run" to "Запуск на ПК", "ctl.message" to "Сообщение на ПК",
+    "ctl.lock" to "Блокировка", "ctl.sleep" to "Сон", "ctl.hibernate" to "Гибернация", "ctl.restart" to "Перезагрузка", "ctl.shutdown" to "Выключение", "ctl.logoff" to "Выход", "ctl.screenoff" to "Экран выкл.", "ctl.cancel" to "Отмена выкл.",
+    "ctl.confirm" to "Выполнить: %s?", "ctl.confirm.d" to "Действие будет выполнено на компьютере «%s».", "ctl.delay" to "Через", "ctl.now" to "Сразу", "ctl.min" to "мин", "ctl.sent" to "Команда отправлена", "ctl.noPerm" to "Отключено в настройках PcPulse на ПК",
+    "ctl.shot" to "Сделать снимок", "ctl.shot.monitor" to "Монитор %d", "ctl.shot.all" to "Все", "ctl.shot.share" to "Поделиться", "ctl.shot.save" to "В галерею", "ctl.shot.saved" to "Сохранено в галерею", "ctl.shot.fail" to "Не удалось получить снимок",
+    "ctl.clip.send" to "Отправить на ПК", "ctl.clip.get" to "Получить с ПК", "ctl.clip.hint" to "Текст", "ctl.clip.copied" to "Скопировано с ПК", "ctl.run.hint" to "Программа, файл или ссылка", "ctl.run.go" to "Запустить",
+    "ctl.msg.hint" to "Текст сообщения", "ctl.msg.send" to "Показать на ПК", "ctl.vol" to "Громкость", "ctl.sentOk" to "Отправлено",
+    // settings
+    "set.title" to "Настройки", "set.appearance" to "Внешний вид", "set.theme" to "Тема", "set.lang" to "Язык", "set.lang.system" to "Системный", "set.temp" to "Единицы температуры", "set.screenOn" to "Не гасить экран", "set.haptics" to "Вибрация",
+    "set.alerts" to "Уведомления", "set.alerts.on" to "Предупреждать о перегреве", "set.cpuLimit" to "Порог процессора", "set.gpuLimit" to "Порог видеокарты", "set.bg" to "Фоновый мониторинг", "set.bg.d" to "Постоянное уведомление с нагрузкой ПК и оповещения о перегреве",
+    "set.pcs" to "Мои компьютеры", "set.pcs.add" to "Добавить ПК", "set.pcs.forget" to "Забыть", "set.pcs.forgetConfirm" to "Забыть этот компьютер? Для повторного подключения потребуется новый QR-код.", "set.pcs.connect" to "Подключиться", "set.pcs.current" to "Текущий",
+    "set.diag" to "Диагностика сети", "set.diag.d" to "Проверка Wi-Fi, подсети и доступности ПК", "set.about" to "О приложении", "set.disconnect" to "Отключиться", "set.theme.accent" to "Акцент",
+    "diag.title" to "Диагностика сети", "diag.phone" to "Телефон", "diag.pc" to "Компьютер", "diag.type" to "Тип сети", "diag.ip" to "IP-адрес", "diag.vpn" to "VPN", "diag.same" to "Одна подсеть", "diag.reach" to "Доступность ПК", "diag.latency" to "Задержка",
+    "diag.run" to "Проверить", "diag.running" to "Проверяем…", "diag.ok" to "Всё в порядке", "diag.problem" to "Есть проблема", "diag.wifi" to "Wi-Fi", "diag.cell" to "Мобильная сеть", "diag.eth" to "Ethernet", "diag.noneNet" to "Нет сети",
+    "diag.pcnone" to "ПК не выбран", "diag.reachable" to "отвечает", "diag.unreachable" to "не отвечает", "diag.via" to "Через адрес",
+    "about.title" to "О приложении", "about.tag" to "Мониторинг и управление ПК", "about.version" to "Версия", "about.desc" to "PcPulse показывает нагрузку, частоты и температуры процессора и видеокарты вашего компьютера, память, накопители и мониторы, а также позволяет управлять процессами как в диспетчере задач.",
+    "about.privacy" to "Данные передаются только по вашей локальной сети и защищены TLS с проверкой сертификата. Никакой телеметрии.", "about.pair" to "Нужна программа для ПК: PcPulse.exe", "about.features" to "Возможности",
+    "about.f1" to "Подключение по QR-коду", "about.f2" to "Загрузка, МГц и температура CPU/GPU", "about.f3" to "Диспетчер задач с сортировкой и завершением", "about.f4" to "Информация об ОЗУ, SSD и мониторах", "about.f5" to "Скриншоты, питание, громкость, буфер обмена", "about.f6" to "8 тем оформления, русский и английский",
+    "theme.aurora" to "Аврора", "theme.midnight" to "Полночь", "theme.cyber" to "Киберпанк", "theme.emerald" to "Изумруд", "theme.sunset" to "Закат", "theme.ocean" to "Океан", "theme.amoled" to "AMOLED", "theme.light" to "Светлая",
+    "notif.title" to "PcPulse — %s", "notif.text" to "ЦП %1\$s · ГП %2\$s · ОЗУ %3\$s", "notif.channel" to "Мониторинг", "notif.alertChannel" to "Предупреждения", "notif.alert" to "Предупреждение", "notif.perm" to "Разрешите уведомления в настройках Android",
+)
+
+private val EN = mapOf(
+    "app.name" to "PcPulse", "ok" to "OK", "cancel" to "Cancel", "close" to "Close", "back" to "Back", "retry" to "Retry", "save" to "Save",
+    "yes" to "Yes", "no" to "No", "on" to "On", "off" to "Off", "none" to "n/a", "loading" to "Loading…", "delete" to "Delete", "done" to "Done",
+    "tab.monitor" to "Monitor", "tab.tasks" to "Tasks", "tab.hardware" to "Hardware", "tab.control" to "Control", "tab.settings" to "More",
+    "welcome.title" to "Your PC\nin your pocket", "welcome.sub" to "CPU and GPU load, clocks and temperatures, a task manager and PC controls — right on your phone.",
+    "welcome.connect" to "Connect a PC", "welcome.step1" to "Launch PcPulse on your computer", "welcome.step2" to "Join the same Wi-Fi network on your phone", "welcome.step3" to "Scan the QR code shown on the PC",
+    "welcome.manual" to "Enter details manually", "welcome.hasPcs" to "Saved computers",
+    "scan.title" to "Scan QR code", "scan.hint" to "Point the camera at the QR code in the PcPulse window on your computer", "scan.sameNet" to "Phone and PC must be on the same Wi-Fi network",
+    "scan.flash" to "Flashlight", "scan.manual" to "Enter manually", "scan.noPerm" to "Camera access is needed to scan the QR code", "scan.grant" to "Allow camera",
+    "scan.net.wifi" to "Wi-Fi · %s", "scan.net.none" to "No network", "scan.net.cell" to "Mobile data only", "scan.net.vpn" to "VPN is on",
+    "manual.title" to "Manual connection", "manual.ip" to "PC IP address", "manual.port" to "Port", "manual.code" to "Code (XXXX-XXXX)", "manual.connect" to "Connect",
+    "manual.hint" to "Open PcPulse on the PC: the IP and the code are shown under the QR code.",
+    "pair.title" to "Connecting to PC", "pair.step.net" to "Checking network", "pair.step.find" to "Finding the computer", "pair.step.approve" to "Approve on the PC", "pair.step.done" to "Done",
+    "pair.approveHint" to "An “Allow this device?” prompt appears on the computer — click “Allow”.", "pair.success" to "PC connected", "pair.success.sub" to "You can now watch its status live",
+    "pair.open" to "Open monitor", "pair.fail" to "Could not connect", "pair.scanNew" to "Scan a new QR", "pair.tryAgain" to "Try again",
+    "pair.checklist" to "What to check", "pair.netInfo" to "Phone network", "pair.pcInfo" to "PC addresses",
+    "err.notqr" to "This is not a PcPulse QR code", "err.notqr.d" to "Scan the code from the PcPulse window on your computer (the “Connect” tab).",
+    "err.nonet" to "No network connection", "err.nonet.d" to "The phone is not connected to Wi-Fi. Join the same network as the computer.",
+    "err.cell" to "Phone is not on Wi-Fi", "err.cell.d" to "Mobile data is in use. Connect to the same Wi-Fi network as the computer.",
+    "err.subnet" to "Phone and PC are on different networks", "err.subnet.d" to "Phone: %1\$s, PC: %2\$s. Double-check which network both devices are on and try a new QR code.",
+    "err.unreach" to "The computer does not answer", "err.unreach.d" to "Make sure PcPulse is running on the PC, both devices share a network (not a guest network, no client isolation), VPN is off and Windows Firewall allows PcPulse. Then try a new QR code.",
+    "err.cert" to "Certificate mismatch", "err.cert.d" to "This is another computer or the network tampers with the connection. Refresh the QR code on the PC and scan it again.",
+    "err.expired" to "QR code expired", "err.expired.d" to "The code is single-use and short-lived. Press “New QR code” on the PC and scan again.",
+    "err.invalid" to "Invalid code", "err.invalid.d" to "The code was not accepted (maybe already used). Refresh the QR code on the PC and scan again.",
+    "err.denied" to "Connection denied", "err.denied.d" to "The PC owner pressed “Deny”. Try again and press “Allow” on the computer.",
+    "err.timeout" to "No approval on the PC", "err.timeout.d" to "The request was not approved in time. Retry and press “Allow” in the PcPulse window on the computer.",
+    "err.busy" to "PC is busy pairing another device", "err.busy.d" to "Another device is connecting right now. Wait a minute and refresh the QR code.",
+    "err.other" to "Something went wrong", "err.other.d" to "%s",
+    "check.sameWifi" to "Phone and PC are on the same Wi-Fi network", "check.noVpn" to "VPN and mobile data are off on the phone", "check.newQr" to "A fresh QR code is used (press “New QR code” on the PC)", "check.fw" to "Windows Firewall allows PcPulse (see “Diagnostics” on the PC)", "check.guest" to "The network is not a guest network / no client isolation",
+    "conn.connecting" to "Connecting…", "conn.online" to "Online", "conn.reconnecting" to "Reconnecting…", "conn.offline" to "Offline",
+    "conn.lost.title" to "Connection to the PC lost", "conn.lost.d" to "Check that the phone is still on the same network as the computer. If the network changed, reconnect and try a new QR code.",
+    "conn.netchanged" to "Network changed", "conn.removed" to "The PC removed this device", "conn.removed.d" to "Scan a new QR code to connect again.",
+    "conn.rescan" to "New QR code", "conn.retry" to "Retry", "conn.pcs" to "My PCs",
+    "mon.cpu" to "Processor", "mon.gpu" to "Graphics card", "mon.ram" to "Memory", "mon.disks" to "Storage", "mon.net" to "Network", "mon.sensors" to "Fans & sensors", "mon.battery" to "Battery",
+    "mon.load" to "Load", "mon.freq" to "Frequency", "mon.temp" to "Temperature", "mon.power" to "Power", "mon.vram" to "Video memory", "mon.memclock" to "GPU memory", "mon.fan" to "Fan",
+    "mon.hotspot" to "Hot spot", "mon.cores" to "Cores", "mon.procs" to "Processes", "mon.threads" to "Threads", "mon.used" to "Used", "mon.free" to "Free", "mon.swap" to "Page file", "mon.uptime" to "Uptime",
+    "mon.down" to "Download", "mon.up" to "Upload", "mon.read" to "Read", "mon.write" to "Write", "mon.charging" to "charging", "mon.nodata" to "n/a",
+    "mon.nocputemp" to "CPU temperature is unavailable. Run PcPulse on the PC as administrator.", "mon.expand" to "Show cores", "mon.collapse" to "Hide cores",
+    "mon.history" to "last 5 min", "mon.alert.cpu" to "CPU is overheating: %s", "mon.alert.gpu" to "GPU is overheating: %s", "mon.alert.ram" to "Memory is almost full: %s",
+    "tasks.title" to "Task manager", "tasks.search" to "Search process", "tasks.sort.cpu" to "CPU", "tasks.sort.gpu" to "GPU", "tasks.sort.mem" to "RAM", "tasks.sort.name" to "Name", "tasks.sort.pid" to "PID",
+    "tasks.group" to "Group", "tasks.count" to "processes: %d", "tasks.end" to "End task", "tasks.endTree" to "End process tree", "tasks.suspend" to "Suspend", "tasks.resume" to "Resume",
+    "tasks.priority" to "Priority", "tasks.details" to "Details", "tasks.parent" to "Parent", "tasks.threads" to "Threads", "tasks.started" to "Started", "tasks.path" to "Path", "tasks.user" to "User",
+    "tasks.confirm" to "End “%s”?", "tasks.confirm.d" to "Unsaved data in the program will be lost.", "tasks.done" to "Done", "tasks.noPerm" to "Process control is disabled in PcPulse settings on the PC",
+    "tasks.protected" to "This process is protected by Windows", "tasks.denied" to "Access denied. Run PcPulse on the PC as administrator", "tasks.gone" to "The process has already exited", "tasks.empty" to "Nothing found",
+    "prio.idle" to "Low", "prio.belownormal" to "Below normal", "prio.normal" to "Normal", "prio.abovenormal" to "Above normal", "prio.high" to "High", "tasks.instances" to "%d×",
+    "hw.title" to "Hardware", "hw.cpu" to "Processor", "hw.gpu" to "Graphics", "hw.ram" to "Memory", "hw.disks" to "Storage", "hw.monitors" to "Monitors", "hw.system" to "System",
+    "hw.cores" to "Cores", "hw.threads" to "Threads", "hw.maxfreq" to "Max frequency", "hw.cache" to "L2 / L3 cache", "hw.socket" to "Socket", "hw.virt" to "Virtualization", "hw.driver" to "Driver",
+    "hw.vram" to "Video memory", "hw.slots" to "Slots", "hw.type" to "Type", "hw.speed" to "Speed", "hw.part" to "Part number", "hw.mfg" to "Manufacturer", "hw.size" to "Capacity", "hw.health" to "Health",
+    "hw.healthy" to "Healthy", "hw.warning" to "Warning", "hw.unhealthy" to "Unhealthy", "hw.res" to "Resolution", "hw.refresh" to "Refresh rate", "hw.native" to "Native resolution",
+    "hw.diag" to "Diagonal", "hw.depth" to "Color depth", "hw.hdr" to "HDR", "hw.made" to "Manufactured", "hw.serial" to "Serial number", "hw.range" to "Refresh range", "hw.primary" to "Primary",
+    "hw.os" to "Operating system", "hw.board" to "Motherboard", "hw.bios" to "BIOS", "hw.build" to "Build", "hw.installed" to "Installed", "hw.bits" to "bit", "hw.week" to "wk", "hw.refreshBtn" to "Refresh",
+    "ctl.power" to "Power", "ctl.media" to "Media", "ctl.screen" to "PC screen", "ctl.clip" to "Clipboard", "ctl.run" to "Launch on PC", "ctl.message" to "Message to PC",
+    "ctl.lock" to "Lock", "ctl.sleep" to "Sleep", "ctl.hibernate" to "Hibernate", "ctl.restart" to "Restart", "ctl.shutdown" to "Shut down", "ctl.logoff" to "Sign out", "ctl.screenoff" to "Screen off", "ctl.cancel" to "Cancel shutdown",
+    "ctl.confirm" to "Run: %s?", "ctl.confirm.d" to "The action will be performed on the computer “%s”.", "ctl.delay" to "In", "ctl.now" to "Now", "ctl.min" to "min", "ctl.sent" to "Command sent", "ctl.noPerm" to "Disabled in PcPulse settings on the PC",
+    "ctl.shot" to "Take screenshot", "ctl.shot.monitor" to "Monitor %d", "ctl.shot.all" to "All", "ctl.shot.share" to "Share", "ctl.shot.save" to "Save to gallery", "ctl.shot.saved" to "Saved to gallery", "ctl.shot.fail" to "Could not get the screenshot",
+    "ctl.clip.send" to "Send to PC", "ctl.clip.get" to "Get from PC", "ctl.clip.hint" to "Text", "ctl.clip.copied" to "Copied from PC", "ctl.run.hint" to "Program, file or link", "ctl.run.go" to "Launch",
+    "ctl.msg.hint" to "Message text", "ctl.msg.send" to "Show on PC", "ctl.vol" to "Volume", "ctl.sentOk" to "Sent",
+    "set.title" to "Settings", "set.appearance" to "Appearance", "set.theme" to "Theme", "set.lang" to "Language", "set.lang.system" to "System", "set.temp" to "Temperature unit", "set.screenOn" to "Keep screen on", "set.haptics" to "Haptics",
+    "set.alerts" to "Alerts", "set.alerts.on" to "Warn about overheating", "set.cpuLimit" to "CPU threshold", "set.gpuLimit" to "GPU threshold", "set.bg" to "Background monitoring", "set.bg.d" to "Ongoing notification with PC load and overheating alerts",
+    "set.pcs" to "My computers", "set.pcs.add" to "Add a PC", "set.pcs.forget" to "Forget", "set.pcs.forgetConfirm" to "Forget this computer? A new QR code is needed to connect again.", "set.pcs.connect" to "Connect", "set.pcs.current" to "Current",
+    "set.diag" to "Network diagnostics", "set.diag.d" to "Check Wi-Fi, subnet and PC reachability", "set.about" to "About", "set.disconnect" to "Disconnect", "set.theme.accent" to "Accent",
+    "diag.title" to "Network diagnostics", "diag.phone" to "Phone", "diag.pc" to "Computer", "diag.type" to "Network type", "diag.ip" to "IP address", "diag.vpn" to "VPN", "diag.same" to "Same subnet", "diag.reach" to "PC reachability", "diag.latency" to "Latency",
+    "diag.run" to "Run check", "diag.running" to "Checking…", "diag.ok" to "All good", "diag.problem" to "Problem found", "diag.wifi" to "Wi-Fi", "diag.cell" to "Mobile data", "diag.eth" to "Ethernet", "diag.noneNet" to "No network",
+    "diag.pcnone" to "No PC selected", "diag.reachable" to "responding", "diag.unreachable" to "not responding", "diag.via" to "Via address",
+    "about.title" to "About", "about.tag" to "Monitor and control your PC", "about.version" to "Version", "about.desc" to "PcPulse shows CPU and GPU load, clocks and temperatures, memory, drives and monitors of your computer and lets you manage processes like Task Manager.",
+    "about.privacy" to "Data travels only over your local network and is protected by TLS with certificate pinning. No telemetry.", "about.pair" to "Requires the PC app: PcPulse.exe", "about.features" to "Features",
+    "about.f1" to "QR-code pairing", "about.f2" to "CPU/GPU load, MHz and temperature", "about.f3" to "Task manager: sort and end", "about.f4" to "RAM, SSD and monitor details", "about.f5" to "Screenshots, power, volume, clipboard", "about.f6" to "8 themes, English and Russian",
+    "theme.aurora" to "Aurora", "theme.midnight" to "Midnight", "theme.cyber" to "Cyberpunk", "theme.emerald" to "Emerald", "theme.sunset" to "Sunset", "theme.ocean" to "Ocean", "theme.amoled" to "AMOLED", "theme.light" to "Light",
+    "notif.title" to "PcPulse — %s", "notif.text" to "CPU %1\$s · GPU %2\$s · RAM %3\$s", "notif.channel" to "Monitoring", "notif.alertChannel" to "Alerts", "notif.alert" to "Warning", "notif.perm" to "Allow notifications in Android settings",
+)
