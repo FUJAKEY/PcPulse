@@ -22,3 +22,11 @@ sensors/out/
 # misc
 *.log
 .DS_Store
+
+# iOS
+ios/PcPulse.xcodeproj/
+ios/build/
+ios/build-test/
+ios/out/
+ios/PcPulse/Info.plist
+*.xcuserdata/

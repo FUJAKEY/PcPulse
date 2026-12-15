@@ -1,0 +1,69 @@
+name: PcPulse
+options:
+  bundleIdPrefix: app.pcpulse
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    DEVELOPMENT_TEAM: ""
+    TARGETED_DEVICE_FAMILY: "1,2"
+targets:
+  PcPulse:
+    type: application
+    platform: iOS
+    sources:
+      - path: PcPulse
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.pcpulse.mobile
+        PRODUCT_NAME: PcPulse
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        GENERATE_INFOPLIST_FILE: YES
+        ENABLE_PREVIEWS: NO
+        CODE_SIGN_STYLE: Manual
+    info:
+      path: PcPulse/Info.plist
+      properties:
+        CFBundleDisplayName: PcPulse
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen:
+          UIColorName: ""
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        NSCameraUsageDescription: PcPulse uses the camera only to scan the pairing QR code shown by PcPulse on your computer.
+        NSLocalNetworkUsageDescription: PcPulse connects to your computer over the local network to show its CPU, GPU and memory status.
+        NSPhotoLibraryAddUsageDescription: PcPulse can save PC screenshots to your photo library.
+        ITSAppUsesNonExemptEncryption: false
+        NSAppTransportSecurity:
+          NSAllowsArbitraryLoads: true
+          NSAllowsLocalNetworking: true
+  PcPulseTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: PcPulseTests
+    dependencies:
+      - target: PcPulse
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.pcpulse.mobile.tests
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  PcPulse:
+    build:
+      targets:
+        PcPulse: all
+        PcPulseTests: [test]
+    test:
+      targets:
+        - PcPulseTests

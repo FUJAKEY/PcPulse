@@ -122,9 +122,43 @@ jobs:
           path: dist/PcPulse.apk
           if-no-files-found: error
 
+  ios:
+    needs: version
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate the Xcode project
+        working-directory: ios
+        run: |
+          python3 gen_strings.py
+          xcodegen generate
+          xcodebuild -version
+      - name: Unit tests (iOS Simulator)
+        working-directory: ios
+        run: |
+          UDID=$(xcrun simctl list devices available | grep -m1 'iPhone' | sed -E 's/.*\(([0-9A-Fa-f-]{36})\).*/\1/')
+          echo "Simulator: $UDID"
+          xcodebuild test -project PcPulse.xcodeproj -scheme PcPulse -destination "id=$UDID" \
+            -derivedDataPath build-test CODE_SIGNING_ALLOWED=NO | tail -n 60
+          exit ${PIPESTATUS[0]}
+      - name: Build unsigned PcPulse.ipa
+        working-directory: ios
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+          VERSION_CODE: ${{ needs.version.outputs.code }}
+        run: ./build-ios.sh
+      - run: mkdir -p dist && cp ios/out/PcPulse.ipa dist/PcPulse.ipa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PcPulse.ipa
+          path: dist/PcPulse.ipa
+          if-no-files-found: error
+
   release:
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: [version, windows, android]
+    needs: [version, windows, android, ios]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -135,7 +169,7 @@ jobs:
           merge-multiple: true
       - name: Checksums
         working-directory: dist
-        run: sha256sum PcPulse.exe PcPulse.apk | tee SHA256SUMS.txt
+        run: sha256sum PcPulse.exe PcPulse.apk PcPulse.ipa | tee SHA256SUMS.txt
       - name: Notes
         run: |
           {
@@ -143,6 +177,7 @@ jobs:
             echo
             echo "- \`PcPulse.exe\` — Windows 10/11 x64"
             echo "- \`PcPulse.apk\` — Android 8.0+, universal (arm64-v8a, armeabi-v7a, x86, x86_64)"
+            echo "- \`PcPulse.ipa\` — iPhone / iPad, iOS 16+. **Unsigned**: install it with AltStore, Sideloadly or TrollStore (they sign it with your Apple ID); it cannot be installed by double-clicking."
             echo
             echo "Run PcPulse.exe on your PC, join the same Wi-Fi network on your phone and scan the QR code from the Android app."
             echo
@@ -160,4 +195,5 @@ jobs:
           files: |
             dist/PcPulse.exe
             dist/PcPulse.apk
+            dist/PcPulse.ipa
             dist/SHA256SUMS.txt
