@@ -83,7 +83,7 @@ struct TasksView: View {
                         if group && r.count > 1 && expanded.contains(r.id) {
                             ForEach(r.procs) { p in
                                 HStack {
-                                    Text("PID \(p.pid)").font(.system(size: 12)).foregroundColor(app.p.muted)
+                                    Text("PID " + String(p.pid)).font(.system(size: 12)).foregroundColor(app.p.muted)
                                     Spacer()
                                     Text(Fmt.pct(p.cpu, 1)).font(.system(size: 12)).foregroundColor(app.p.text)
                                     Text(Fmt.mb(p.mem)).font(.system(size: 12)).foregroundColor(app.p.muted).frame(width: 70, alignment: .trailing)
@@ -121,7 +121,7 @@ struct TasksView: View {
                     Text(r.name).font(.system(size: 14, weight: .semibold)).foregroundColor(app.p.text).lineLimit(1)
                     if r.count > 1 { Pill(text: app.t("tasks.instances", r.count), color: app.p.a1) }
                 }
-                Text(r.count > 1 ? "\(r.count) PID" : "PID \(r.procs.first?.pid ?? 0)").font(.system(size: 11)).foregroundColor(app.p.faint)
+                Text(r.count > 1 ? String(r.count) + " PID" : "PID " + String(r.procs.first?.pid ?? 0)).font(.system(size: 11)).foregroundColor(app.p.faint)
             }
             Spacer(minLength: 4)
             metric("CPU", Fmt.pct(r.cpu, 1), color: app.p.load(r.cpu * 2))
@@ -162,7 +162,7 @@ struct ProcSheet: View {
                     HStack {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(proc.name).font(.system(size: 22, weight: .bold, design: .rounded)).foregroundColor(app.p.text)
-                            Text("PID \(proc.pid)").font(.system(size: 13)).foregroundColor(app.p.muted)
+                            Text("PID " + String(proc.pid)).font(.system(size: 13)).foregroundColor(app.p.muted)
                         }
                         Spacer()
                         Button(action: { dismiss() }) { Image(systemName: "xmark.circle.fill").font(.system(size: 26)).foregroundColor(app.p.muted) }
