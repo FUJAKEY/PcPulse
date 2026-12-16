@@ -16,7 +16,7 @@ mkdir -p shots
 shot() { # name tab theme lang
   xcrun simctl terminate "$UDID" app.pcpulse.mobile >/dev/null 2>&1 || true
   xcrun simctl launch "$UDID" app.pcpulse.mobile -demo -tab "$2" -theme "$3" -lang "$4" >/dev/null
-  sleep 5
+  sleep 9
   xcrun simctl io "$UDID" screenshot "shots/$1.png"
   echo "saved $1"
 }
@@ -28,4 +28,7 @@ shot settings 4 aurora en
 shot monitor-cyber 0 cyber en
 shot monitor-light 0 light en
 shot monitor-ru 0 ocean ru
-ls -l shots
+mkdir -p shots/crash
+cp ~/Library/Logs/DiagnosticReports/*PcPulse* shots/crash/ 2>/dev/null || true
+xcrun simctl spawn "$UDID" log show --last 15m --predicate 'process == "PcPulse"' --style compact 2>/dev/null | grep -iE "fatal|crash|terminat|exception|assert" | head -40 > shots/crash/log.txt || true
+ls -lR shots
