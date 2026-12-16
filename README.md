@@ -5,11 +5,12 @@
 # PcPulse
 
 **Your Windows PC in your pocket.**
-Live CPU / GPU load, clocks and temperatures, a full task manager and remote control — on your Android phone, over your local network.
+Live CPU / GPU load, clocks and temperatures, a full task manager and remote control — on your **Android** phone or **iPhone**, over your local network.
 
 [![Release](https://img.shields.io/github/v/release/FUJAKEY/PcPulse?style=for-the-badge&color=7c5cff)](https://github.com/FUJAKEY/PcPulse/releases)
 ![Windows](https://img.shields.io/badge/Windows-10%20%2F%2011-22d3ee?style=for-the-badge&logo=windows&logoColor=white)
 ![Android](https://img.shields.io/badge/Android-8.0%2B-34d399?style=for-the-badge&logo=android&logoColor=white)
+![iOS](https://img.shields.io/badge/iOS-16%2B-a78bfa?style=for-the-badge&logo=apple&logoColor=white)
 ![No cloud](https://img.shields.io/badge/cloud-none-fbbf24?style=for-the-badge)
 
 </div>
@@ -34,7 +35,9 @@ If the phone is on another network, on mobile data, behind a VPN, or the network
 
 ## 🚀 Features
 
-### 📱 Android app
+### 📱 Mobile apps (Android & iOS)
+
+The Android app is the reference client; the **iPhone / iPad app** (SwiftUI) offers the same live monitor, task manager, hardware info, remote control, 8 themes and connection doctor. Differences on iOS: no background-monitoring notification (iOS suspends apps), and no automatic re-discovery of a PC whose IP changed (UDP broadcast needs an Apple-restricted entitlement) — just scan the QR code again.
 
 | | |
 |---|---|
@@ -88,15 +91,28 @@ If the phone is on another network, on mobile data, behind a VPN, or the network
   <sub>Android: Cyberpunk and Light themes, settings with theme picker, and the connection warnings (different network / offline).</sub>
 </p>
 
+<p align="center">
+  <img src="docs/screenshots/ios-overview.png" alt="PcPulse for iPhone" /><br/>
+  <sub>iPhone: monitor, task manager, hardware, control and settings (iOS Simulator).</sub>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/ios-themes.png" alt="PcPulse for iPhone: themes and languages" /><br/>
+  <sub>iPhone: Cyberpunk and Light themes, Russian localisation.</sub>
+</p>
+
+> The iOS app is built and unit-tested in CI and its screens are rendered in the iOS Simulator, but it has not been run on a physical iPhone against a real PC yet — please report problems in the issues.
+
 > The screenshots are rendered from development builds with **sample / simulated data**; real values come from your PC's sensors.
 
 ## 📦 Install & quick start
 
-1. Download **`PcPulse.exe`** and **`PcPulse.apk`** from the [latest release](https://github.com/FUJAKEY/PcPulse/releases/latest).
+1. Download **`PcPulse.exe`** and **`PcPulse.apk`** (Android) or **`PcPulse.ipa`** (iPhone) from the [latest release](https://github.com/FUJAKEY/PcPulse/releases/latest).
 2. **PC:** run `PcPulse.exe` (Windows 10/11, x64). No installer needed.
    * Windows SmartScreen may warn because the file is not signed by a publisher → *More info → Run anyway*.
    * If Windows Firewall asks, allow **private networks** (or press *Fix* on the Connect page).
 3. **Phone:** install `PcPulse.apk` (Android 8.0+, universal — works on arm64, armeabi-v7a, x86 and x86_64). Allow installing from your browser/file manager when asked.
+   **iPhone / iPad:** `PcPulse.ipa` (iOS 16+) is **unsigned** — Apple does not allow installing unsigned apps by tapping. Install it with [AltStore](https://altstore.io), [Sideloadly](https://sideloadly.io) (they sign it with your own Apple ID; free accounts must re-sign every 7 days) or [TrollStore](https://github.com/opa334/TrollStore). When the app asks, allow **Camera** (QR scanning) and **Local Network** (talking to your PC).
 4. Put both devices on the **same Wi-Fi** and turn off VPN / mobile data on the phone.
 5. In the app tap **Connect a PC**, scan the QR code on the PC screen and press **Allow** on the PC.
 
@@ -131,6 +147,9 @@ build/build-windows.sh                 # -> dist/PcPulse.exe
 # Android app: JDK 17+, Android SDK 35, Gradle 8.x
 android/build-android.sh               # -> dist/PcPulse.apk  (creates a local signing key on first run)
 
+# iOS app (macOS + Xcode 16 + XcodeGen): unsigned IPA for sideloading
+VERSION=1.0.0 ios/build-ios.sh          # -> ios/out/PcPulse.ipa
+
 # Tests
 cd desktop && go test ./...
 tests/e2e_api.py <agent config dir>    # API end-to-end test against a dev agent (Linux build)
@@ -141,7 +160,7 @@ The Windows app is cross-compiled — it is pure Go (no CGO) plus a small C# hel
 
 ## 🤖 Automatic releases
 
-`.github/workflows/release.yml` builds `PcPulse.exe` and a signed universal `PcPulse.apk` and publishes a GitHub Release with checksums:
+`.github/workflows/release.yml` builds `PcPulse.exe`, a signed universal `PcPulse.apk` and an unsigned `PcPulse.ipa` (macOS runner; unit tests + simulator screenshots run there too) and publishes a GitHub Release with checksums:
 
 ```bash
 git tag v1.1.0 && git push origin v1.1.0      # version number is taken from the tag
@@ -164,6 +183,7 @@ Without the secrets the workflow signs with a throw-away key (and prints a warni
 desktop/   Go agent (API server, collectors, QR pairing, tray) + web UI of the PC window
 sensors/   C# helper — LibreHardwareMonitor + WMI sensors, hardware inventory, EDID
 android/   Kotlin + Jetpack Compose client (CameraX + ZXing for QR, OkHttp with certificate pinning)
+ios/       SwiftUI client (AVFoundation QR scanner, URLSession with certificate pinning), XcodeGen project, tests
 assets/    logo and icons
 build/     build scripts      tests/   end-to-end tests      docs/   screenshots
 ```
