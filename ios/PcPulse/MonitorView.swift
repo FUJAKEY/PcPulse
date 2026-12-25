@@ -110,13 +110,13 @@ struct MonitorView: View {
             HStack(spacing: 16) {
                 Ring(value: c.load, size: 96)
                 VStack(spacing: 10) {
-                    HStack { Stat(label: app.t("mon.freq"), value: Fmt.mhz(c.mhz)); Stat(label: app.t("mon.temp"), value: app.temp(c.tempC), color: app.p.temp(c.tempC)) }
+                    HStack { Stat(label: app.t("mon.freq"), value: Fmt.mhz(c.mhz)); Stat(label: app.t("mon.temp"), value: (c.tempApprox ? "≈ " : "") + app.temp(c.tempC), color: app.p.temp(c.tempC)) }
                     HStack { Stat(label: app.t("mon.power"), value: Fmt.watts(c.powerW)); Stat(label: app.t("mon.procs"), value: "\(c.processes)") }
                 }
             }
             Sparkline(values: session.history.cpu, maxValue: 100)
-            if c.tempC == nil && !m.sensors.hasCpuTemp {
-                Text(app.t("mon.nocputemp")).font(.system(size: 12)).foregroundColor(app.p.warn)
+            if let hint = cpuHint(m) {
+                Text(hint).font(.system(size: 12)).foregroundColor(app.p.warn)
             }
             if !c.cores.isEmpty {
                 Button(action: { app.tap(); withAnimation { showCores.toggle() } }) {
@@ -141,15 +141,33 @@ struct MonitorView: View {
         }
     }
 
+    /// Why the CPU temperature is missing or only approximate, and what to do about it.
+    private func cpuHint(_ m: Metrics) -> String? {
+        if m.cpu.tempApprox { return app.t("mon.approx") + (m.sensors.driver ? "" : " " + app.t("mon.nodriver")) }
+        if m.cpu.tempC != nil { return nil }
+        if !m.sensors.admin { return app.t("mon.nocputemp") }
+        if !m.sensors.driver { return app.t("mon.nodriver") }
+        return app.t("mon.nosensor")
+    }
+
     private func gpuCard(_ g: Gpu) -> some View {
-        Card {
+        let noSensors = g.integrated && g.tempC == nil && g.coreMhz == nil
+        return Card {
             CardTitle(icon: "display", title: app.t("mon.gpu"), color: app.p.a2, trailing: g.vendor)
             Text(g.name).font(.system(size: 13)).foregroundColor(app.p.muted)
             HStack(spacing: 16) {
                 Ring(value: g.load ?? 0, size: 96, label: g.load == nil ? "—" : nil)
-                VStack(spacing: 10) {
-                    HStack { Stat(label: app.t("mon.freq"), value: Fmt.mhz(g.coreMhz)); Stat(label: app.t("mon.temp"), value: app.temp(g.tempC), color: app.p.temp(g.tempC)) }
-                    HStack { Stat(label: app.t("mon.memclock"), value: Fmt.mhz(g.memMhz)); Stat(label: app.t("mon.power"), value: Fmt.watts(g.powerW)) }
+                if noSensors {
+                    VStack(alignment: .leading, spacing: 8) {
+                        if g.powerW != nil { Stat(label: app.t("mon.power"), value: Fmt.watts(g.powerW)) }
+                        if let shared = g.sharedUsedMB { Stat(label: app.t("mon.shared"), value: Fmt.mb(shared)) }
+                        Text(app.t("mon.igpu")).font(.system(size: 11)).foregroundColor(app.p.muted)
+                    }.frame(maxWidth: .infinity, alignment: .leading)
+                } else {
+                    VStack(spacing: 10) {
+                        HStack { Stat(label: app.t("mon.freq"), value: Fmt.mhz(g.coreMhz)); Stat(label: app.t("mon.temp"), value: app.temp(g.tempC), color: app.p.temp(g.tempC)) }
+                        HStack { Stat(label: app.t("mon.memclock"), value: Fmt.mhz(g.memMhz)); Stat(label: app.t("mon.power"), value: Fmt.watts(g.powerW)) }
+                    }
                 }
             }
             if let used = g.vramUsedMB, let total = g.vramTotalMB, total > 0 {

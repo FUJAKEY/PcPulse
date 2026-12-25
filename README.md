@@ -55,7 +55,7 @@ The Android app is the reference client; the **iPhone / iPad app** (SwiftUI) off
 * **Connect** page: QR code that auto-refreshes, manual code `XXXX-XXXX`, detected network adapters, step-by-step instructions and a *Can't connect?* checklist
 * **Live monitor**, **Hardware**, **Devices** (rename / revoke phones), **Diagnostics** (adapters, self-test, sensors, log) and **Settings**
 * Fine-grained permissions: process control, power, screenshots, media keys, clipboard, launching programs
-* Tray icon, start with Windows, one-click Windows Firewall rule, run-as-administrator restart (needed for CPU temperature on most boards)
+* Tray icon, start with Windows, one-click Windows Firewall rule, run-as-administrator restart and a one-click sensor driver install (both needed for CPU temperature)
 
 ## 🖼️ Screenshots
 
@@ -116,7 +116,7 @@ The Android app is the reference client; the **iPhone / iPad app** (SwiftUI) off
 4. Put both devices on the **same Wi-Fi** and turn off VPN / mobile data on the phone.
 5. In the app tap **Connect a PC**, scan the QR code on the PC screen and press **Allow** on the PC.
 
-> **CPU temperature** is exposed only to administrators on most motherboards. Use *Diagnostics → Restart as administrator* in the Windows app to enable it.
+> **CPU temperature, power and core clocks** need two things on Windows: PcPulse running **as administrator** and the free [PawnIO](https://pawnio.eu/) sensor driver, which LibreHardwareMonitor uses to read the processor. Both are one click away on the *Diagnostics* page (the driver is installed with `winget`). Without them PcPulse shows the board's thermal zone, marked with ≈, when the PC has one.
 
 ## 🔒 Security
 
@@ -135,8 +135,9 @@ The Android app is the reference client; the **iPhone / iPad app** (SwiftUI) off
 | *"The computer does not answer"* | PcPulse is running · Windows Firewall allows it (press *Fix* on the Connect page) · guest Wi-Fi / **client isolation** is off · VPN is off |
 | *"QR code expired"* / *"Invalid code"* | Codes are single-use. Press **New QR code** on the PC and scan again |
 | *"Certificate mismatch"* | You scanned a QR from another PC, or something on the network is intercepting traffic. Refresh the QR and rescan |
-| CPU temperature shows "—" | Restart PcPulse **as administrator** |
-| Antivirus warning | The sensor driver of [LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor) is occasionally flagged — a known false positive |
+| CPU temperature / power shows "—" | Run PcPulse **as administrator** and install the sensor driver (*Diagnostics → Install driver*). Some anti-cheats (e.g. FACEIT) block the driver |
+| Integrated GPU shows no temperature or clock | Windows does not report them for integrated graphics; it shares the chip with the CPU |
+| Antivirus warning | Hardware sensor tools and their drivers ([LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor), PawnIO) are occasionally flagged by security software |
 
 ## 🛠️ Build from source
 

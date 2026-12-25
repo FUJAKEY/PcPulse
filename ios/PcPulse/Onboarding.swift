@@ -236,7 +236,9 @@ struct ManualPairView: View {
                     PrimaryButton(title: app.t("manual.connect"), enabled: !busy && !ip.isEmpty && !code.isEmpty) { go() }
                 }.padding(20)
             }
+            .scrollDismissesKeyboard(.interactively)
         }
+        .keyboardDoneButton()
     }
 
     private func field(_ label: String, _ text: Binding<String>, keyboard: UIKeyboardType) -> some View {

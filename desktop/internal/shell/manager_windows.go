@@ -346,14 +346,16 @@ func (m *Manager) IsAdmin() bool {
 	return err == nil && ok
 }
 
-func shellRunAs(file, params string) error {
+func shellRunAs(file, params string) error { return shellRunAsShow(file, params, swHide) }
+
+func shellRunAsShow(file, params string, show uintptr) error {
 	verb, _ := windows.UTF16PtrFromString("runas")
 	f, _ := windows.UTF16PtrFromString(file)
 	var p *uint16
 	if params != "" {
 		p, _ = windows.UTF16PtrFromString(params)
 	}
-	r, _, err := pShellExecuteW.Call(0, uintptr(unsafe.Pointer(verb)), uintptr(unsafe.Pointer(f)), uintptr(unsafe.Pointer(p)), 0, swHide)
+	r, _, err := pShellExecuteW.Call(0, uintptr(unsafe.Pointer(verb)), uintptr(unsafe.Pointer(f)), uintptr(unsafe.Pointer(p)), 0, show)
 	if r <= 32 {
 		if err == nil || err == syscall.Errno(0) {
 			err = fmt.Errorf("ShellExecute failed (%d)", r)
@@ -404,6 +406,31 @@ func (m *Manager) FixFirewall() error {
 		return err
 	}
 	return shellRunAs(bat, "")
+}
+
+const driverPage = "https://pawnio.eu/"
+
+// SensorDriverInstalled reports whether the PawnIO driver (used by the sensor helper) is present.
+func (m *Manager) SensorDriverInstalled() bool {
+	for _, view := range []uint32{registry.WOW64_64KEY, registry.WOW64_32KEY} {
+		k, err := registry.OpenKey(registry.LOCAL_MACHINE, `SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\PawnIO`, registry.QUERY_VALUE|view)
+		if err == nil {
+			k.Close()
+			return true
+		}
+	}
+	return false
+}
+
+// InstallSensorDriver installs the official PawnIO package through winget in a visible, elevated console.
+// Without winget it opens the download page instead.
+func (m *Manager) InstallSensorDriver() (bool, error) {
+	if _, err := exec.LookPath("winget"); err != nil {
+		m.OpenURL(driverPage)
+		return true, nil
+	}
+	cmd := filepath.Join(os.Getenv("SystemRoot"), "System32", "cmd.exe")
+	return false, shellRunAsShow(cmd, `/c "winget install --exact --id namazso.PawnIO & pause"`, swShow)
 }
 
 const runKey = `Software\Microsoft\Windows\CurrentVersion\Run`

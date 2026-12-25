@@ -246,6 +246,8 @@ struct Page<Content: View>: View {
                 }
                 .padding(.horizontal, 16).padding(.bottom, 24)
             }
+            .scrollDismissesKeyboard(.interactively)
+            .clipped() // keep scrolled content from running under the status bar
         }
     }
 }

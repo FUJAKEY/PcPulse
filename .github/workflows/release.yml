@@ -159,6 +159,9 @@ jobs:
         run: |
           UDID=$(xcrun simctl list devices available | grep -m1 'iPhone' | sed -E 's/.*\(([0-9A-Fa-f-]{36})\).*/\1/')
           echo "Simulator: $UDID"
+          # without a "hardware keyboard" the software keyboard opens, which the UI tests need
+          defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
+          export TEST_RUNNER_SHOTS_DIR="$PWD/shots/ui"
           set +e
           xcodebuild test -project PcPulse.xcodeproj -scheme PcPulse -destination "id=$UDID" \
             -derivedDataPath build-test CODE_SIGNING_ALLOWED=NO > test.log 2>&1
@@ -176,6 +179,7 @@ jobs:
           name: ios-screenshots
           path: |
             ios/shots/*.png
+            ios/shots/ui/*.png
             ios/shots/crash/*
           if-no-files-found: ignore
 

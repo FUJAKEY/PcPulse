@@ -140,7 +140,7 @@ private func partRU2() -> [String: String] {
         "mon.temp": "Температура",
         "mon.power": "Мощность",
         "mon.vram": "Видеопамять",
-        "mon.memclock": "Память GPU",
+        "mon.memclock": "Частота памяти",
         "mon.fan": "Вентилятор",
         "mon.hotspot": "Hot spot",
         "mon.cores": "Ядра",
@@ -161,6 +161,12 @@ private func partRU3() -> [String: String] {
         "mon.write": "Запись",
         "mon.charging": "заряжается",
         "mon.nodata": "нет данных",
+        "mon.nodriver": "Точная температура, мощность и частоты ядер требуют драйвера датчиков: откройте на ПК свежую версию PcPulse и нажмите «Установить драйвер».",
+        "mon.nosensor": "Этот компьютер не отдаёт температуру процессора.",
+        "mon.approx": "≈ это термозона платы, а не датчик процессора: значение приблизительное.",
+        "mon.igpu": "Для этой встроенной графики Windows не сообщает температуру и частоту: она на одном чипе с процессором.",
+        "mon.shared": "Занято общей памяти",
+        "kb.done": "Готово",
         "mon.nocputemp": "Температура процессора недоступна. На ПК запустите PcPulse от имени администратора.",
         "mon.expand": "Показать ядра",
         "mon.collapse": "Скрыть ядра",
@@ -186,17 +192,17 @@ private func partRU3() -> [String: String] {
         "tasks.parent": "Родитель",
         "tasks.threads": "Потоков",
         "tasks.started": "Запущен",
+    ]
+}
+
+private func partRU4() -> [String: String] {
+    return [
         "tasks.path": "Путь",
         "tasks.user": "Пользователь",
         "tasks.confirm": "Завершить «%@»?",
         "tasks.confirm.d": "Несохранённые данные в программе будут потеряны.",
         "tasks.done": "Команда выполнена",
         "tasks.noPerm": "Управление процессами отключено в настройках PcPulse на ПК",
-    ]
-}
-
-private func partRU4() -> [String: String] {
-    return [
         "tasks.protected": "Процесс защищён Windows",
         "tasks.denied": "Нет прав. Запустите PcPulse на ПК от имени администратора",
         "tasks.gone": "Процесс уже завершён",
@@ -231,17 +237,17 @@ private func partRU4() -> [String: String] {
         "hw.health": "Состояние",
         "hw.healthy": "Исправен",
         "hw.warning": "Внимание",
+    ]
+}
+
+private func partRU5() -> [String: String] {
+    return [
         "hw.unhealthy": "Неисправен",
         "hw.res": "Разрешение",
         "hw.refresh": "Частота обновления",
         "hw.native": "Родное разрешение",
         "hw.diag": "Диагональ",
         "hw.depth": "Глубина цвета",
-    ]
-}
-
-private func partRU5() -> [String: String] {
-    return [
         "hw.hdr": "HDR",
         "hw.made": "Выпущен",
         "hw.serial": "Серийный номер",
@@ -276,17 +282,17 @@ private func partRU5() -> [String: String] {
         "ctl.min": "мин",
         "ctl.sent": "Команда отправлена",
         "ctl.noPerm": "Отключено в настройках PcPulse на ПК",
+    ]
+}
+
+private func partRU6() -> [String: String] {
+    return [
         "ctl.shot": "Сделать снимок",
         "ctl.shot.monitor": "Монитор %d",
         "ctl.shot.all": "Все",
         "ctl.shot.share": "Поделиться",
         "ctl.shot.save": "В галерею",
         "ctl.shot.saved": "Сохранено в галерею",
-    ]
-}
-
-private func partRU6() -> [String: String] {
-    return [
         "ctl.shot.fail": "Не удалось получить снимок",
         "ctl.clip.send": "Отправить на ПК",
         "ctl.clip.get": "Получить с ПК",
@@ -321,17 +327,17 @@ private func partRU6() -> [String: String] {
         "set.diag": "Диагностика сети",
         "set.diag.d": "Проверка Wi-Fi, подсети и доступности ПК",
         "set.about": "О приложении",
+    ]
+}
+
+private func partRU7() -> [String: String] {
+    return [
         "set.disconnect": "Отключиться",
         "set.theme.accent": "Акцент",
         "diag.title": "Диагностика сети",
         "diag.phone": "Телефон",
         "diag.pc": "Компьютер",
         "diag.type": "Тип сети",
-    ]
-}
-
-private func partRU7() -> [String: String] {
-    return [
         "diag.ip": "IP-адрес",
         "diag.vpn": "VPN",
         "diag.same": "Одна подсеть",
@@ -366,17 +372,17 @@ private func partRU7() -> [String: String] {
         "theme.midnight": "Полночь",
         "theme.cyber": "Киберпанк",
         "theme.emerald": "Изумруд",
+    ]
+}
+
+private func partRU8() -> [String: String] {
+    return [
         "theme.sunset": "Закат",
         "theme.ocean": "Океан",
         "theme.amoled": "AMOLED",
         "theme.light": "Светлая",
         "notif.title": "PcPulse — %@",
         "notif.text": "ЦП %1$@ · ГП %2$@ · ОЗУ %3$@",
-    ]
-}
-
-private func partRU8() -> [String: String] {
-    return [
         "notif.channel": "Мониторинг",
         "notif.alertChannel": "Предупреждения",
         "notif.alert": "Предупреждение",
@@ -523,7 +529,7 @@ private func partEN2() -> [String: String] {
         "mon.temp": "Temperature",
         "mon.power": "Power",
         "mon.vram": "Video memory",
-        "mon.memclock": "GPU memory",
+        "mon.memclock": "Memory clock",
         "mon.fan": "Fan",
         "mon.hotspot": "Hot spot",
         "mon.cores": "Cores",
@@ -544,6 +550,12 @@ private func partEN3() -> [String: String] {
         "mon.write": "Write",
         "mon.charging": "charging",
         "mon.nodata": "n/a",
+        "mon.nodriver": "Exact temperature, power and core clocks need a sensor driver: open the latest PcPulse on the PC and press “Install driver”.",
+        "mon.nosensor": "This computer does not report a CPU temperature.",
+        "mon.approx": "≈ comes from the board thermal zone, not the CPU sensor, so it is approximate.",
+        "mon.igpu": "Windows does not report temperature or clock for this integrated graphics; it shares the chip with the processor.",
+        "mon.shared": "Shared memory in use",
+        "kb.done": "Done",
         "mon.nocputemp": "CPU temperature is unavailable. Run PcPulse on the PC as administrator.",
         "mon.expand": "Show cores",
         "mon.collapse": "Hide cores",
@@ -569,17 +581,17 @@ private func partEN3() -> [String: String] {
         "tasks.parent": "Parent",
         "tasks.threads": "Threads",
         "tasks.started": "Started",
+    ]
+}
+
+private func partEN4() -> [String: String] {
+    return [
         "tasks.path": "Path",
         "tasks.user": "User",
         "tasks.confirm": "End “%@”?",
         "tasks.confirm.d": "Unsaved data in the program will be lost.",
         "tasks.done": "Done",
         "tasks.noPerm": "Process control is disabled in PcPulse settings on the PC",
-    ]
-}
-
-private func partEN4() -> [String: String] {
-    return [
         "tasks.protected": "This process is protected by Windows",
         "tasks.denied": "Access denied. Run PcPulse on the PC as administrator",
         "tasks.gone": "The process has already exited",
@@ -614,17 +626,17 @@ private func partEN4() -> [String: String] {
         "hw.health": "Health",
         "hw.healthy": "Healthy",
         "hw.warning": "Warning",
+    ]
+}
+
+private func partEN5() -> [String: String] {
+    return [
         "hw.unhealthy": "Unhealthy",
         "hw.res": "Resolution",
         "hw.refresh": "Refresh rate",
         "hw.native": "Native resolution",
         "hw.diag": "Diagonal",
         "hw.depth": "Color depth",
-    ]
-}
-
-private func partEN5() -> [String: String] {
-    return [
         "hw.hdr": "HDR",
         "hw.made": "Manufactured",
         "hw.serial": "Serial number",
@@ -659,17 +671,17 @@ private func partEN5() -> [String: String] {
         "ctl.min": "min",
         "ctl.sent": "Command sent",
         "ctl.noPerm": "Disabled in PcPulse settings on the PC",
+    ]
+}
+
+private func partEN6() -> [String: String] {
+    return [
         "ctl.shot": "Take screenshot",
         "ctl.shot.monitor": "Monitor %d",
         "ctl.shot.all": "All",
         "ctl.shot.share": "Share",
         "ctl.shot.save": "Save to gallery",
         "ctl.shot.saved": "Saved to gallery",
-    ]
-}
-
-private func partEN6() -> [String: String] {
-    return [
         "ctl.shot.fail": "Could not get the screenshot",
         "ctl.clip.send": "Send to PC",
         "ctl.clip.get": "Get from PC",
@@ -704,17 +716,17 @@ private func partEN6() -> [String: String] {
         "set.diag": "Network diagnostics",
         "set.diag.d": "Check Wi-Fi, subnet and PC reachability",
         "set.about": "About",
+    ]
+}
+
+private func partEN7() -> [String: String] {
+    return [
         "set.disconnect": "Disconnect",
         "set.theme.accent": "Accent",
         "diag.title": "Network diagnostics",
         "diag.phone": "Phone",
         "diag.pc": "Computer",
         "diag.type": "Network type",
-    ]
-}
-
-private func partEN7() -> [String: String] {
-    return [
         "diag.ip": "IP address",
         "diag.vpn": "VPN",
         "diag.same": "Same subnet",
@@ -749,17 +761,17 @@ private func partEN7() -> [String: String] {
         "theme.midnight": "Midnight",
         "theme.cyber": "Cyberpunk",
         "theme.emerald": "Emerald",
+    ]
+}
+
+private func partEN8() -> [String: String] {
+    return [
         "theme.sunset": "Sunset",
         "theme.ocean": "Ocean",
         "theme.amoled": "AMOLED",
         "theme.light": "Light",
         "notif.title": "PcPulse — %@",
         "notif.text": "CPU %1$@ · GPU %2$@ · RAM %3$@",
-    ]
-}
-
-private func partEN8() -> [String: String] {
-    return [
         "notif.channel": "Monitoring",
         "notif.alertChannel": "Alerts",
         "notif.alert": "Warning",

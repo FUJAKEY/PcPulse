@@ -98,7 +98,7 @@ private fun CpuCard(m: Metrics, h: History, f: Boolean) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Metric(t("mon.freq"), fmtMhz(c.mhz))
                 Row {
-                    Metric(t("mon.temp"), fmtTemp(c.tempC, f), Modifier.weight(1f), color = c.tempC?.let { tempHeat(p, it) } ?: p.faint)
+                    Metric(t("mon.temp"), (if (c.tempApprox) "≈ " else "") + fmtTemp(c.tempC, f), Modifier.weight(1f), color = c.tempC?.let { tempHeat(p, it) } ?: p.faint)
                     Metric(t("mon.power"), c.powerW?.let { "${it.toInt()} W" } ?: "—", Modifier.weight(1f))
                 }
             }
@@ -106,11 +106,18 @@ private fun CpuCard(m: Metrics, h: History, f: Boolean) {
         Spacer(Modifier.height(10.dp))
         Sparkline(h.cpu, color = p.a1)
         Muted(t("mon.history"), Modifier.align(Alignment.End), size = 10.sp)
-        if (c.tempC == null && !m.sensors.hasCpuTemp) {
+        val hint = when {
+            c.tempApprox -> t("mon.approx") + if (m.sensors.driver) "" else " " + t("mon.nodriver")
+            c.tempC != null -> null
+            !m.sensors.admin -> t("mon.nocputemp")
+            !m.sensors.driver -> t("mon.nodriver")
+            else -> t("mon.nosensor")
+        }
+        if (hint != null) {
             Spacer(Modifier.height(6.dp))
             Row(Modifier.clip(RoundedCornerShape(12.dp)).background(p.warn.copy(alpha = .12f)).padding(10.dp), verticalAlignment = Alignment.Top) {
                 Icon(Icons.Outlined.Info, null, tint = p.warn, modifier = Modifier.size(16.dp)); Spacer(Modifier.width(8.dp))
-                AppText(t("mon.nocputemp"), size = 12.sp, color = p.warn)
+                AppText(hint, size = 12.sp, color = p.warn)
             }
         }
         Spacer(Modifier.height(8.dp))
@@ -158,16 +165,23 @@ private fun GpuCard(g: Gpu, h: History, f: Boolean, single: Boolean) {
     val p = LocalPalette.current
     val col = if (g.vendor?.contains("nvidia", true) == true) Color(0xFF76B900) else if (g.vendor?.contains("amd", true) == true || g.name.contains("radeon", true)) Color(0xFFED1C24) else p.a2
     GlassCard(Modifier.fillMaxWidth(), accent = g.load?.let { heat(p, it) }) {
+        val noSensors = g.integrated && g.tempC == null && g.coreMhz == null
         CardHeader(Icons.Outlined.Videocam, t("mon.gpu") + if (g.integrated) " · iGPU" else "", g.name, p.a2)
         Spacer(Modifier.height(14.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             Gauge(g.load, size = 124.dp, bigText = fmtPct(g.load), subText = t("mon.load"), brush = listOf(p.a2, p.a1))
             Spacer(Modifier.width(18.dp))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Metric(t("mon.freq"), fmtMhz(g.coreMhz))
-                Row {
-                    Metric(t("mon.temp"), fmtTemp(g.tempC, f), Modifier.weight(1f), color = g.tempC?.let { tempHeat(p, it) } ?: p.faint)
-                    Metric(t("mon.power"), g.powerW?.let { "${it.toInt()} W" } ?: "—", Modifier.weight(1f))
+                if (noSensors) {
+                    g.powerW?.let { Metric(t("mon.power"), "${it.toInt()} W") }
+                    g.sharedUsedMB?.let { Metric(t("mon.shared"), fmtMB(it)) }
+                    Muted(t("mon.igpu"), size = 11.sp)
+                } else {
+                    Metric(t("mon.freq"), fmtMhz(g.coreMhz))
+                    Row {
+                        Metric(t("mon.temp"), fmtTemp(g.tempC, f), Modifier.weight(1f), color = g.tempC?.let { tempHeat(p, it) } ?: p.faint)
+                        Metric(t("mon.power"), g.powerW?.let { "${it.toInt()} W" } ?: "—", Modifier.weight(1f))
+                    }
                 }
             }
         }

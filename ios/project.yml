@@ -58,12 +58,26 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: app.pcpulse.mobile.tests
         GENERATE_INFOPLIST_FILE: YES
+  PcPulseUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: PcPulseUITests
+    dependencies:
+      - target: PcPulse
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.pcpulse.mobile.uitests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: PcPulse
 schemes:
   PcPulse:
     build:
       targets:
         PcPulse: all
         PcPulseTests: [test]
+        PcPulseUITests: [test]
     test:
       targets:
         - PcPulseTests
+        - PcPulseUITests

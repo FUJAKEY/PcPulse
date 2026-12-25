@@ -57,6 +57,7 @@ struct TasksView: View {
                 Image(systemName: "magnifyingglass").foregroundColor(app.p.muted)
                 TextField(app.t("tasks.search"), text: $query)
                     .textInputAutocapitalization(.never).autocorrectionDisabled(true).foregroundColor(app.p.text)
+                    .accessibilityIdentifier("tasksSearch")
                 if !query.isEmpty { Button(action: { query = "" }) { Image(systemName: "xmark.circle.fill").foregroundColor(app.p.muted) } }
             }
             .padding(12).background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(app.p.card))

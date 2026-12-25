@@ -15,6 +15,8 @@ namespace PcPulse.Sensors
         private readonly int _intervalMs;
         private readonly bool _admin;
         private bool _hwOk;
+        private bool _driver;
+        private readonly CpuClock _clock = new CpuClock();
 
         // background WMI snapshot
         private volatile WmiSnapshot _wmi = new WmiSnapshot();
@@ -154,6 +156,12 @@ namespace PcPulse.Sensors
                             var t = Wmi.D(o, "CurrentTemperature");
                             if (t.HasValue) { var c = t.Value / 10.0 - 273.15; if (c > 0 && c < 130 && (!best.HasValue || c > best)) best = c; }
                         }
+                        foreach (var o in Wmi.Query("SELECT Temperature, HighPrecisionTemperature FROM Win32_PerfFormattedData_Counters_ThermalZoneInformation"))
+                        {
+                            var hp = Wmi.D(o, "HighPrecisionTemperature"); // tenths of a kelvin
+                            var k = hp.HasValue && hp > 0 ? hp / 10.0 : Wmi.D(o, "Temperature");
+                            if (k.HasValue) { var c = k.Value - 273.15; if (c > 0 && c < 130 && (!best.HasValue || c > best)) best = c; }
+                        }
                         snap.AcpiTempC = best;
                     }
                     catch { }
@@ -192,6 +200,15 @@ namespace PcPulse.Sensors
 
         private static double? V(ISensor s) { return s != null && s.Value.HasValue ? (double?)s.Value.Value : null; }
 
+        // Temperatures, clocks, power and voltages read as 0 when the sensor cannot be accessed: report "no value" instead.
+        private static double? Pos(ISensor s) { var v = V(s); return v.HasValue && v.Value > 0 ? v : null; }
+
+        // LHM is built for this: CPU temperature, power and clocks need the separately installed PawnIO driver.
+        private static bool DriverInstalled()
+        {
+            try { return LibreHardwareMonitor.PawnIo.PawnIo.IsInstalled; } catch { return false; }
+        }
+
         private static ISensor Find(IEnumerable<ISensor> list, SensorType t, params string[] names)
         {
             foreach (var n in names)
@@ -214,6 +231,8 @@ namespace PcPulse.Sensors
             j.P("ts", DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
             j.P("admin", _admin);
             j.P("lhm", _hwOk);
+            if (tick % 10 == 0) _driver = DriverInstalled();
+            j.P("pawnio", _driver);
 
             var cpus = new List<IHardware>();
             var gpus = new List<IHardware>();
@@ -250,43 +269,51 @@ namespace PcPulse.Sensors
             j.Name("cpu").Obj();
             var cpu = cpus.FirstOrDefault();
             double? lhmClock = null;
+            double? cpuTemp = null;
             if (cpu != null)
             {
-                var s = AllSensors(cpu).ToList();
+                // "Distance to TjMax" sensors are headroom, not temperatures
+                var s = AllSensors(cpu).Where(x => x.Name.IndexOf("TjMax", StringComparison.OrdinalIgnoreCase) < 0).ToList();
                 j.P("name", cpu.Name);
-                var temp = Find(s, SensorType.Temperature, "CPU Package", "Core (Tctl/Tdie)", "Tctl/Tdie", "Core Max", "Package", "Core Average", "CPU");
-                double? t = V(temp);
-                if (!t.HasValue)
+                cpuTemp = Pos(Find(s, SensorType.Temperature, "CPU Package", "Core (Tctl/Tdie)", "Tctl/Tdie", "Core Max", "Package", "Core Average", "CPU"));
+                if (!cpuTemp.HasValue)
                 {
-                    var temps = s.Where(x => x.SensorType == SensorType.Temperature && x.Value.HasValue).Select(x => (double)x.Value.Value).ToList();
-                    if (temps.Count > 0) t = temps.Max();
+                    var temps = s.Where(x => x.SensorType == SensorType.Temperature && x.Value.HasValue && x.Value.Value > 0).Select(x => (double)x.Value.Value).ToList();
+                    if (temps.Count > 0) cpuTemp = temps.Max();
                 }
-                j.P("tempC", t);
-                j.P("powerW", V(Find(s, SensorType.Power, "CPU Package", "Package")));
-                j.P("voltage", V(Find(s, SensorType.Voltage, "CPU Core", "Core #1", "VID")));
+                j.P("powerW", Pos(Find(s, SensorType.Power, "CPU Package", "Package")));
+                j.P("voltage", Pos(Find(s, SensorType.Voltage, "CPU Core", "Core #1", "VID")));
 
                 var clocks = s.Where(x => x.SensorType == SensorType.Clock && x.Name.StartsWith("Core", StringComparison.OrdinalIgnoreCase) && x.Value.HasValue && x.Value.Value > 0)
-                    .OrderBy(x => x.Name, StringComparer.OrdinalIgnoreCase).ToList();
+                    .OrderBy(x => x.Name.Length).ThenBy(x => x.Name, StringComparer.OrdinalIgnoreCase).ToList();
                 if (clocks.Count > 0) lhmClock = clocks.Average(x => (double)x.Value.Value);
 
                 j.Name("cores").Arr();
-                var coreTemps = s.Where(x => x.SensorType == SensorType.Temperature && x.Name.StartsWith("Core #", StringComparison.OrdinalIgnoreCase) && x.Value.HasValue).ToList();
+                var coreTemps = s.Where(x => x.SensorType == SensorType.Temperature && x.Name.StartsWith("Core #", StringComparison.OrdinalIgnoreCase) && x.Value.HasValue && x.Value.Value > 0).ToList();
                 foreach (var c in clocks.Where(x => x.Name.StartsWith("Core #", StringComparison.OrdinalIgnoreCase)))
                 {
                     j.Obj().P("n", c.Name).P("mhz", (double)c.Value.Value, 0);
-                    var ct = coreTemps.FirstOrDefault(x => x.Name.StartsWith(c.Name, StringComparison.OrdinalIgnoreCase));
+                    var ct = coreTemps.FirstOrDefault(x => string.Equals(x.Name, c.Name, StringComparison.OrdinalIgnoreCase));
                     if (ct != null) j.P("tempC", (double)ct.Value.Value);
                     j.End();
                 }
                 j.EndArr();
             }
-            else if (w.AcpiTempC.HasValue)
+            // Without the driver (or on unsupported chips) fall back to the board's thermal zone; clients mark it as approximate.
+            if (!cpuTemp.HasValue && w.AcpiTempC.HasValue)
             {
-                j.P("tempC", w.AcpiTempC);
+                cpuTemp = w.AcpiTempC;
+                j.P("tempApprox", true);
             }
-            j.P("mhz", w.CpuMhz ?? lhmClock, 0);
+            j.P("tempC", cpuTemp);
+
+            var threads = _clock.Read();
+            j.Name("threadMhz").Arr();
+            foreach (var m in threads) j.Num(m, 0);
+            j.EndArr();
+            j.P("mhz", threads.Count > 0 ? threads.Average() : (lhmClock ?? w.CpuMhz), 0);
             j.P("lhmMhz", lhmClock, 0);
-            j.P("baseMhz", w.BaseMhz, 0);
+            j.P("baseMhz", _clock.BaseMhz ?? w.BaseMhz, 0);
             j.P("perfPct", w.CpuPerfPct, 0);
             j.End();
 
@@ -298,24 +325,25 @@ namespace PcPulse.Sensors
                 j.Obj();
                 j.P("name", g.Name);
                 j.P("vendor", g.HardwareType == HardwareType.GpuNvidia ? "NVIDIA" : g.HardwareType == HardwareType.GpuAmd ? "AMD" : "Intel");
-                j.P("integrated", g.HardwareType == HardwareType.GpuIntel);
+                // Intel Arc A/B-series cards are discrete
+                j.P("integrated", g.HardwareType == HardwareType.GpuIntel && !System.Text.RegularExpressions.Regex.IsMatch(g.Name, @"Arc.*\b[AB]\d{3}"));
                 var load = Find(s, SensorType.Load, "GPU Core", "D3D 3D", "GPU Total");
                 j.P("load", V(load) ?? (g.HardwareType == HardwareType.GpuIntel ? w.GpuTotalLoad : null), 0);
-                j.P("coreMhz", V(Find(s, SensorType.Clock, "GPU Core", "Core")), 0);
-                j.P("memMhz", V(Find(s, SensorType.Clock, "GPU Memory", "Memory")), 0);
-                j.P("tempC", V(Find(s, SensorType.Temperature, "GPU Core", "GPU Temperature", "GPU")));
-                j.P("hotspotC", V(Find(s, SensorType.Temperature, "GPU Hot Spot", "Hot Spot")));
-                j.P("memTempC", V(Find(s, SensorType.Temperature, "GPU Memory Junction", "GPU Memory")));
+                j.P("coreMhz", Pos(Find(s, SensorType.Clock, "GPU Core", "Core")), 0);
+                j.P("memMhz", Pos(Find(s, SensorType.Clock, "GPU Memory", "Memory")), 0);
+                j.P("tempC", Pos(Find(s, SensorType.Temperature, "GPU Core", "GPU Temperature", "GPU")));
+                j.P("hotspotC", Pos(Find(s, SensorType.Temperature, "GPU Hot Spot", "Hot Spot")));
+                j.P("memTempC", Pos(Find(s, SensorType.Temperature, "GPU Memory Junction", "GPU Memory")));
                 var used = Find(s, SensorType.SmallData, "GPU Memory Used", "D3D Dedicated Memory Used");
                 var tot = Find(s, SensorType.SmallData, "GPU Memory Total", "D3D Dedicated Memory Total");
                 j.P("vramUsedMB", V(used), 0);
                 j.P("vramTotalMB", V(tot), 0);
                 var shared = Find(s, SensorType.SmallData, "D3D Shared Memory Used");
                 j.P("sharedUsedMB", V(shared), 0);
-                j.P("powerW", V(Find(s, SensorType.Power, "GPU Package", "GPU Power", "GPU Core", "Package")));
+                j.P("powerW", Pos(Find(s, SensorType.Power, "GPU Package", "GPU Power", "GPU Core", "Package")));
                 j.P("fanRpm", V(Find(s, SensorType.Fan, "GPU Fan", "Fan")), 0);
                 j.P("fanPct", V(Find(s, SensorType.Control, "GPU Fan", "Fan")), 0);
-                j.P("voltage", V(Find(s, SensorType.Voltage, "GPU Core")), 3);
+                j.P("voltage", Pos(Find(s, SensorType.Voltage, "GPU Core")), 3);
                 j.P("videoEngine", V(Find(s, SensorType.Load, "GPU Video Engine", "D3D Video Decode")), 0);
                 j.End();
             }
@@ -327,7 +355,7 @@ namespace PcPulse.Sensors
             {
                 var s = AllSensors(d).ToList();
                 j.Obj().P("name", d.Name);
-                j.P("tempC", V(Find(s, SensorType.Temperature, "Temperature", "Composite", "Drive Temperature")));
+                j.P("tempC", Pos(Find(s, SensorType.Temperature, "Temperature", "Composite", "Drive Temperature")));
                 j.P("usedPct", V(Find(s, SensorType.Load, "Used Space")));
                 j.P("lifeLeftPct", V(Find(s, SensorType.Level, "Remaining Life", "Life", "Available Spare")));
                 j.P("writtenGB", V(Find(s, SensorType.Data, "Data Written", "Total Bytes Written")), 0);

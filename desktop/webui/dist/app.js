@@ -210,6 +210,14 @@ function renderFirewall(fw) {
     : `<div class="callout">${icon('warn')}<div class="t"><b>${t('fw.warn.t')}</b><span>${t('fw.warn.d')}${fw.detail ? '<br>' + esc(t('fw.detail.' + fw.detail)) : ''}</span></div><button class="btn primary" id="fwfix">${t('fw.fix')}</button></div>`;
   const b = $('#fwfix'); if (b) b.onclick = async () => { b.disabled = true; try { await api('/ui/firewall/fix', {}); } catch (e) { toast(e.message, 'warn'); } setTimeout(refreshFirewall, 2500); setTimeout(refreshFirewall, 7000); };
 }
+function bindSensorFix(box) {
+  $$('[data-fix]', box).forEach(b => b.onclick = async () => {
+    try {
+      if (b.dataset.fix === 'admin') await api('/ui/admin-restart', {});
+      else { const r = await api('/ui/driver/install', {}); toast(t(r?.manual ? 'sensors.driverManual' : 'sensors.driverStarted'), 'ok'); }
+    } catch (e) { toast(e.message, 'warn'); }
+  });
+}
 async function refreshFirewall() { try { renderFirewall(await api('/ui/firewall')); if (S.page === 'diag') renderDiag(); } catch {} }
 
 function showApproval(a) {
@@ -258,7 +266,7 @@ function updateLive(m) {
   S.m = m; if (S.page !== 'live') { pushSparks(m); return; }
   const c = m.cpu;
   setGauge('gCpu', c.load); $('#cpuName').textContent = c.name || '—';
-  $('#cpuMhz').textContent = fmtMhz(c.mhz); const ct = $('#cpuTemp'); ct.textContent = fmtTemp(c.tempC); ct.className = tempCls(c.tempC);
+  $('#cpuMhz').textContent = fmtMhz(c.mhz); const ct = $('#cpuTemp'); ct.textContent = (c.tempApprox ? '≈ ' : '') + fmtTemp(c.tempC); ct.className = tempCls(c.tempC);
   $('#cpuPow').textContent = c.powerW != null ? `${num(c.powerW, 1)} ${U().w}` : '—'; $('#cpuProcs').textContent = `${c.processes || '—'} / ${c.threads || '—'}`;
   const cores = $('#cores'); if (cores.children.length !== c.cores.length) cores.innerHTML = c.cores.map((_, i) => `<div class="core"><i></i><span>${i}</span></div>`).join('');
   c.cores.forEach((k, i) => { const e = cores.children[i]; if (e) { e.firstChild.style.height = k.load + '%'; e.title = `#${i}: ${k.load}%` + (k.mhz ? ` · ${Math.round(k.mhz)} ${U().mhz}` : ''); } });
@@ -281,10 +289,17 @@ function updateLive(m) {
   (m.storage || []).forEach(s => { if (s.tempC != null) kv.push(`<div><small>${icon('disk').replace('<svg', '<svg width="12" height="12"')} ${esc(s.name)}</small><b class="${tempCls(s.tempC)}">${fmtTemp(s.tempC)}${s.lifeLeftPct != null ? ` · ${num(s.lifeLeftPct)}%` : ''}</b></div>`); });
   if (m.battery?.pct != null) kv.push(`<div><small>${icon('battery').replace('<svg', '<svg width="12" height="12"')} ${t('live.battery')}</small><b>${num(m.battery.pct)}% ${m.battery.charging ? '⚡' : ''}</b></div>`);
   $('#boardKv').innerHTML = kv.join('') || `<div style="grid-column:1/-1;color:var(--muted)">${t('m.na')}</div>`;
-  const sn = m.sensors, lvl = sn.helper && sn.hasCpuTemp ? 'full' : sn.helper ? 'limited' : 'none';
-  $('#sensorHint').innerHTML = `<span class="chip ${lvl === 'full' ? 'ok' : lvl === 'limited' ? 'warn' : 'bad'}">${t('sensors.' + lvl)}</span>` +
-    (lvl !== 'full' && !sn.admin && S.st.goos === 'windows' ? `<span>${t('sensors.hint')}</span><button class="btn sm" id="adminRestart">${icon('shield')}${t('sensors.admin')}</button>` : '');
-  const ar = $('#adminRestart'); if (ar) ar.onclick = () => api('/ui/admin-restart', {}).catch(e => toast(e.message, 'warn'));
+  const sn = m.sensors, lvl = !sn.helper ? 'none' : sn.hasCpuTemp && sn.driver && !c.tempApprox ? 'full' : 'limited';
+  let fix = '';
+  if (lvl === 'limited' && S.st.goos === 'windows') {
+    if (!sn.admin) fix = `<span>${t('sensors.hint')}</span><button class="btn sm" data-fix="admin">${icon('shield')}${t('sensors.admin')}</button>`;
+    else if (!sn.driver) fix = `<span>${t('sensors.driver')}</span><button class="btn sm" data-fix="driver">${icon('down')}${t('sensors.driverBtn')}</button>`;
+    else fix = `<span>${t(c.tempC == null ? 'sensors.unsupported' : 'sensors.approx')}</span>`;
+  }
+  const hint = `<span class="chip ${lvl === 'full' ? 'ok' : lvl === 'limited' ? 'warn' : 'bad'}">${t('sensors.' + lvl)}</span>` + fix;
+  // re-render only on change so a button is not replaced while it is being clicked
+  const box = $('#sensorHint');
+  if (box.dataset.html !== hint) { box.dataset.html = hint; box.innerHTML = hint; bindSensorFix(box); }
   S.sparks.cpu.push(c.load); S.sparks.ram.push(r.pct); S.sparks.net.push(m.net.downKBs); m.gpus.forEach((g, i) => S.sparks['gpu' + i]?.push(g.load));
   $('#liveBadges').innerHTML = `<span class="chip">${icon('activity').replace('<svg', '<svg width="14" height="14"')} ${t('m.uptime')}: ${fmtUptime(m.uptime)}</span>`;
 }
@@ -333,8 +348,8 @@ function buildDiag() {
 function renderDiag() {
   const p = S.st.pairing, fw = S.st.firewall, sn = S.m?.sensors || S.st.sensors || {};
   $('#dgServer').innerHTML = `<h3>${icon('server')}${t('diag.server')}</h3>${rows([[t('diag.port'), `${p.port} (TCP/UDP)`], [t('diag.fp'), raw(`<span class="mono" style="font-size:11px">${esc((p.fingerprint || '').slice(0, 22))}…</span>`)], [t('diag.fw'), S.st.goos === 'windows' ? raw(`<span class="chip ${fw.ok ? 'ok' : 'warn'}">${fw.ok ? t('fw.ok') : esc(t('fw.detail.' + fw.detail))}</span>`) : '—'], [t('diag.listenErr'), p.listenError || null]])}`;
-  $('#dgSensors').innerHTML = `<h3>${icon('therm')}${t('diag.sensors')}</h3>${rows([[t('diag.helper'), raw(`<span class="chip ${sn.helper ? 'ok' : 'bad'}">${sn.helper ? t('diag.running') : t('diag.stopped')}</span>`)], [t('diag.admin'), raw(`<span class="chip ${sn.admin ? 'ok' : 'warn'}">${sn.admin ? t('hw.yes') : t('hw.no')}</span>`)], [t('m.temp') + ' CPU', raw(`<span class="chip ${sn.hasCpuTemp ? 'ok' : 'warn'}">${sn.hasCpuTemp ? t('hw.yes') : t('hw.no')}</span>`)], ['GPU', raw(`<span class="chip ${sn.hasGpu ? 'ok' : 'warn'}">${sn.hasGpu ? t('hw.yes') : t('hw.no')}</span>`)]])}${!sn.admin && S.st.goos === 'windows' ? `<div class="sensor-hint"><button class="btn sm" id="adminRestart2">${icon('shield')}${t('sensors.admin')}</button></div>` : ''}`;
-  const b = $('#adminRestart2'); if (b) b.onclick = () => api('/ui/admin-restart', {}).catch(e => toast(e.message, 'warn'));
+  $('#dgSensors').innerHTML = `<h3>${icon('therm')}${t('diag.sensors')}</h3>${rows([[t('diag.helper'), raw(`<span class="chip ${sn.helper ? 'ok' : 'bad'}">${sn.helper ? t('diag.running') : t('diag.stopped')}</span>`)], [t('diag.admin'), raw(`<span class="chip ${sn.admin ? 'ok' : 'warn'}">${sn.admin ? t('hw.yes') : t('hw.no')}</span>`)], [t('diag.driver'), raw(`<span class="chip ${sn.driver ? 'ok' : 'warn'}">${sn.driver ? t('hw.yes') : t('hw.no')}</span>`)], [t('m.temp') + ' CPU', raw(`<span class="chip ${sn.hasCpuTemp ? 'ok' : 'warn'}">${sn.hasCpuTemp ? t('hw.yes') : t('hw.no')}</span>`)], ['GPU', raw(`<span class="chip ${sn.hasGpu ? 'ok' : 'warn'}">${sn.hasGpu ? t('hw.yes') : t('hw.no')}</span>`)]])}${S.st.goos === 'windows' && (!sn.admin || !sn.driver) ? `<div class="sensor-hint">${!sn.admin ? `<button class="btn sm" data-fix="admin">${icon('shield')}${t('sensors.admin')}</button>` : ''}${!sn.driver ? `<span>${t('sensors.driver')}</span><button class="btn sm" data-fix="driver">${icon('down')}${t('sensors.driverBtn')}</button>` : ''}</div>` : ''}`;
+  bindSensorFix($('#dgSensors'));
   const inQR = new Set((p.addrs || []).map(a => a.ip + a.interface));
   const st = S.selftest || {};
   $('#stTh').textContent = S.selftest ? t('diag.selftest') : '';

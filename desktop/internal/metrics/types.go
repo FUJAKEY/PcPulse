@@ -11,18 +11,19 @@ type Core struct {
 }
 
 type CPU struct {
-	Name      string   `json:"name,omitempty"`
-	Load      float64  `json:"load"`
-	Mhz       *float64 `json:"mhz,omitempty"`
-	BaseMhz   *float64 `json:"baseMhz,omitempty"`
-	TempC     *float64 `json:"tempC,omitempty"`
-	PowerW    *float64 `json:"powerW,omitempty"`
-	Voltage   *float64 `json:"voltage,omitempty"`
-	Cores     []Core   `json:"cores"`
-	Logical   int      `json:"logical"`
-	Physical  int      `json:"physical"`
-	Processes int      `json:"processes"`
-	Threads   int      `json:"threads"`
+	Name       string   `json:"name,omitempty"`
+	Load       float64  `json:"load"`
+	Mhz        *float64 `json:"mhz,omitempty"`
+	BaseMhz    *float64 `json:"baseMhz,omitempty"`
+	TempC      *float64 `json:"tempC,omitempty"`
+	TempApprox bool     `json:"tempApprox,omitempty"`
+	PowerW     *float64 `json:"powerW,omitempty"`
+	Voltage    *float64 `json:"voltage,omitempty"`
+	Cores      []Core   `json:"cores"`
+	Logical    int      `json:"logical"`
+	Physical   int      `json:"physical"`
+	Processes  int      `json:"processes"`
+	Threads    int      `json:"threads"`
 }
 
 type GPU struct {
@@ -115,6 +116,7 @@ type SensorStatus struct {
 	LHM        bool `json:"lhm"`
 	HasCPUTemp bool `json:"hasCpuTemp"`
 	HasGPU     bool `json:"hasGpu"`
+	Driver     bool `json:"driver"` // PawnIO sensor driver installed
 }
 
 type Snapshot struct {

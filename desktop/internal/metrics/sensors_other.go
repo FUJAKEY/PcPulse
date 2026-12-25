@@ -51,7 +51,7 @@ func (s *simSource) loop(stop chan struct{}) {
 	for {
 		now := time.Now()
 		x := float64(now.UnixNano()) / 1e9
-		l := &Live{TS: now.UnixMilli(), Admin: true, LHM: true}
+		l := &Live{TS: now.UnixMilli(), Admin: true, LHM: true, PawnIO: true}
 		l.CPU.Name = "Simulated CPU @ 4.2GHz"
 		l.CPU.TempC = F(52 + 12*math.Sin(x/9))
 		l.CPU.PowerW = F(48 + 20*math.Sin(x/5))

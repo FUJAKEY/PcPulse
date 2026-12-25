@@ -10,7 +10,7 @@ val AppJson = Json { ignoreUnknownKeys = true; isLenient = true; coerceInputValu
 @Serializable
 data class Cpu(
     val name: String? = null, val load: Double = 0.0, val mhz: Double? = null, val baseMhz: Double? = null,
-    val tempC: Double? = null, val powerW: Double? = null, val voltage: Double? = null,
+    val tempC: Double? = null, val powerW: Double? = null, val voltage: Double? = null, val tempApprox: Boolean = false,
     val cores: List<Core> = emptyList(), val logical: Int = 0, val physical: Int = 0, val processes: Int = 0, val threads: Int = 0,
 )
 
@@ -43,7 +43,7 @@ data class Net(val downKBs: Double = 0.0, val upKBs: Double = 0.0, val totalDown
 @Serializable data class NamedTemp(val n: String = "", val c: Double = 0.0)
 @Serializable data class Board(val name: String? = null, val fans: List<NamedFan> = emptyList(), val temps: List<NamedTemp> = emptyList())
 @Serializable data class StorageSensor(val name: String = "", val tempC: Double? = null, val lifeLeftPct: Double? = null)
-@Serializable data class SensorStatus(val helper: Boolean = false, val admin: Boolean = false, val lhm: Boolean = false, val hasCpuTemp: Boolean = false, val hasGpu: Boolean = false)
+@Serializable data class SensorStatus(val helper: Boolean = false, val admin: Boolean = false, val lhm: Boolean = false, val hasCpuTemp: Boolean = false, val hasGpu: Boolean = false, val driver: Boolean = false)
 
 @Serializable
 data class Metrics(

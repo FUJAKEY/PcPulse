@@ -28,11 +28,12 @@ struct Cpu: Decodable {
     var name: String? = nil, load = 0.0, mhz: Double? = nil, baseMhz: Double? = nil
     var tempC: Double? = nil, powerW: Double? = nil, voltage: Double? = nil
     var cores: [Core] = [], logical = 0, physical = 0, processes = 0, threads = 0
+    var tempApprox = false
     init() {}
     init(from d: Decoder) throws {
         let r = try Reader(d)
         r.set(&name, "name"); r.set(&load, "load"); r.set(&mhz, "mhz"); r.set(&baseMhz, "baseMhz")
-        r.set(&tempC, "tempC"); r.set(&powerW, "powerW"); r.set(&voltage, "voltage")
+        r.set(&tempC, "tempC"); r.set(&tempApprox, "tempApprox"); r.set(&powerW, "powerW"); r.set(&voltage, "voltage")
         r.set(&cores, "cores"); r.set(&logical, "logical"); r.set(&physical, "physical"); r.set(&processes, "processes"); r.set(&threads, "threads")
     }
 }
@@ -123,11 +124,11 @@ struct StorageSensor: Decodable, Identifiable {
 }
 
 struct SensorStatus: Decodable {
-    var helper = false, admin = false, lhm = false, hasCpuTemp = false, hasGpu = false
+    var helper = false, admin = false, lhm = false, hasCpuTemp = false, hasGpu = false, driver = false
     init() {}
     init(from d: Decoder) throws {
         let r = try Reader(d)
-        r.set(&helper, "helper"); r.set(&admin, "admin"); r.set(&lhm, "lhm"); r.set(&hasCpuTemp, "hasCpuTemp"); r.set(&hasGpu, "hasGpu")
+        r.set(&helper, "helper"); r.set(&admin, "admin"); r.set(&lhm, "lhm"); r.set(&hasCpuTemp, "hasCpuTemp"); r.set(&hasGpu, "hasGpu"); r.set(&driver, "driver")
     }
 }
 

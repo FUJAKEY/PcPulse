@@ -2,7 +2,7 @@
 
 Память проекта для следующих сессий. Обновлять после каждого законченного изменения. Если карта расходится с кодом, верить коду.
 
-Составлена по коду на коммите `0f303be` (ветка `1.0.0`).
+Составлена по коду ветки `1.0.0`; обновлена вместе с исправлениями датчиков и клавиатуры (после `27a7c7b`).
 
 Оглавление: [Обзор](#1-обзор) · [Дерево файлов](#2-дерево-файлов) · [Модули](#3-модули) · [Связи](#4-связи) · [Данные и настройки](#5-данные-и-настройки) · [Решения](#6-решения) · [Статус](#7-статус)
 
@@ -109,6 +109,7 @@ PcPulse показывает состояние Windows-компьютера н�
 ├── sensors/
 │   ├── Program.cs                 аргументы --info, --once, --interval
 │   ├── Live.cs                    поток JSON-строк с датчиками
+│   ├── CpuClock.cs                частоты по потокам из счётчиков Windows
 │   ├── Info.cs                    разовое описание железа
 │   ├── Json.cs, Wmi.cs
 │   ├── PcPulse.Sensors.csproj, app.manifest (asInvoker)
@@ -131,9 +132,10 @@ PcPulse показывает состояние Windows-компьютера н�
     ├── gen_strings.py             Strings.kt → PcPulse/Strings.swift
     ├── build-ios.sh, screenshots.sh
     ├── PcPulse/                   PcPulseApp, AppModel, Session, Client, Net, Models, Strings (генерируется),
-    │                              Theme, Components, Format, Demo, Onboarding, MonitorView, TasksView,
+    │                              Theme, Components, Format, Demo, Keyboard, Onboarding, MonitorView, TasksView,
     │                              HardwareView, ControlView, SettingsView, Assets.xcassets
-    └── PcPulseTests/ProtocolTests.swift
+    ├── PcPulseTests/ProtocolTests.swift
+    └── PcPulseUITests/KeyboardTests.swift   клавиатура закрывается, прокрутка под статус-баром
 ```
 
 Генерируются и не коммитятся: `desktop/internal/metrics/sensors.zip`, `desktop/rsrc_windows_*.syso`, `sensors/{bin,obj,out}/`, `ios/PcPulse.xcodeproj`, `ios/PcPulse/Info.plist`, `ios/{build,build-test,out,shots}/`.
@@ -169,7 +171,7 @@ PcPulse показывает состояние Windows-компьютера н�
 
 Ошибки: JSON с полями `error` (код) и `message`. Коды сопряжения: `code_invalid`, `code_expired`, `busy`, `denied`, `approval_timeout`; прочие: `invalid_token`, `forbidden`, `protected`, `access_denied`, `not_found`.
 
-**UI ПК** (`ui.go` + `webui/dist`): HTTP только на `127.0.0.1`, случайный порт и ключ на каждый запуск. Ключ в `?k=` меняется на cookie `pcp`; проверяется заголовок Host. Маршруты `/ui/`: `state`, `events` (SSE), `settings`, `pairing/refresh`, `device/{id}/{revoke,rename}`, `approval/{id}`, `firewall`, `firewall/fix`, `chrome`, `open`, `open-folder`, `admin-restart`, `quit`, `info`, `history`, `logs`, `selftest`, `disconnect-all`, `focus`. Страницы интерфейса: connect, live, devices, hardware, diag, settings, about. Темы: aurora, midnight, cyber, emerald, sunset, ocean, amoled, light, а также system.
+**UI ПК** (`ui.go` + `webui/dist`): HTTP только на `127.0.0.1`, случайный порт и ключ на каждый запуск. Ключ в `?k=` меняется на cookie `pcp`; проверяется заголовок Host. Маршруты `/ui/`: `state`, `events` (SSE), `settings`, `pairing/refresh`, `device/{id}/{revoke,rename}`, `approval/{id}`, `firewall`, `firewall/fix`, `chrome`, `open`, `open-folder`, `admin-restart`, `driver/install`, `quit`, `info`, `history`, `logs`, `selftest`, `disconnect-all`, `focus`. Страницы интерфейса: connect, live, devices, hardware, diag, settings, about. Темы: aurora, midnight, cyber, emerald, sunset, ocean, amoled, light, а также system.
 
 **`pairing.go`**: код из 20 символов (в QR) и ручной `XXXX-XXXX` из цифр. Одноразовый, меняется после попытки или по истечении срока; после 5 неверных вводов сгорает. `Approvals`: ожидающие запросы, на ответ 75 секунд.
 
@@ -185,9 +187,9 @@ PcPulse показывает состояние Windows-компьютера н�
 
 ### 3.2 Помощник датчиков (`sensors/`)
 
-`Live.cs`: LibreHardwareMonitor (CPU, GPU, плата, накопители, батарея) и поток WMI (частота CPU как в диспетчере задач, загрузка и VRAM GPU по процессам, температура ACPI). Выход: по одному JSON-объекту в строке. Завершается, когда родитель закрывает stdin. `Info.cs`: ОС, плата, CPU, GPU, модули RAM, диски, мониторы с EDID, сетевые адаптеры.
+`Live.cs`: LibreHardwareMonitor (CPU, GPU, плата, накопители, батарея) и поток WMI (загрузка и VRAM GPU по процессам, термозона ACPI/счётчиков). `CpuClock.cs`: частота = базовая из реестра × `% Processor Performance`, по каждому потоку, без прав и драйвера. Нулевые значения датчиков отбрасываются. Выход: по одному JSON-объекту в строке. Завершается, когда родитель закрывает stdin. `Info.cs`: ОС, плата, CPU, GPU, модули RAM, диски, мониторы с EDID, сетевые адаптеры.
 
-Температура CPU на большинстве плат доступна только при запуске от администратора.
+**Температура, мощность и частоты ядер CPU** читаются LHM 0.9.6 только через драйвер **PawnIO** (ставится отдельно) и при правах администратора. Поле `pawnio` → `sensors.driver`. Без датчика берётся термозона платы с пометкой `tempApprox` (клиенты пишут ≈). Установка: кнопка в UI ПК → `winget install --id namazso.PawnIO` в видимой консоли (без winget открывается pawnio.eu), затем `watchDriverInstall` перезапускает помощника. PawnIO проприетарный (freeware), в exe его не вкладывать.
 
 ### 3.3 Android
 
@@ -207,6 +209,7 @@ PcPulse показывает состояние Windows-компьютера н�
 - **`PcSession`** (`Session.swift`): аналог Android, **без UDP-поиска**.
 - **`PcClient` / `PinDelegate`** (`Client.swift`): URLSession с проверкой отпечатка; WebSocket по `wss`.
 - **`Net.swift`**: `NetWatcher` (NWPathMonitor + getifaddrs), `QrParser`, `Pairing`.
+- **Клавиатура** (`Keyboard.swift`): кнопка «Готово» над клавиатурой (`keyboardDoneButton`, на корне и листе ручного ввода) и закрытие тапом мимо поля (`KeyboardDismisser`).
 - **Фонового мониторинга нет.**
 - `Strings.swift` руками не править: менять `Strings.kt` и запускать `python3 ios/gen_strings.py`.
 
@@ -314,7 +317,7 @@ flowchart LR
 
 ### Замечания по коду (найдены чтением, на устройствах не воспроизводились)
 
-1. `api.go`, `handlePower`: комментарий обещает «сначала ответить», но `system.Power` вызывается до ответа. Для sleep и hibernate телефон может получить таймаут.
+1. `api.go`, `handlePower`: для sleep, hibernate, logoff, screen_off ответ уходит до действия, поэтому их ошибки видны только в логе ПК.
 2. `api.go`, `requireAuth`: лишний повторный `return` (на работу не влияет).
 3. `agent.go`, `updateProcDemand`: пустая функция; спрос на процессы считается в `session.setProcs`.
 4. `POST /api/run` передаёт строку в `cmd /C start`: при включённом `allowRun` сопряжённый телефон может выполнить на ПК что угодно. По умолчанию выключено.
@@ -325,5 +328,5 @@ flowchart LR
 ### Возможные следующие шаги
 
 - Проверить на реальной Windows и телефонах.
-- Отвечать телефону до sleep/hibernate (замечание 1).
+- Проверить на ноутбуке с i3-10110U, что после установки PawnIO появились температура, мощность и частоты.
 - UDP-поиск и фоновые уведомления в iOS.

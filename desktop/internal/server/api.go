@@ -274,9 +274,22 @@ func (a *Agent) handlePower(w http.ResponseWriter, r *http.Request) {
 	}
 	dev := r.Context().Value(devKey).(config.Device)
 	log.Printf("power %s (delay %d) requested by %q", b.Action, b.Delay, dev.Name)
-	// answer first: the action may take the network down
-	err := system.Power(b.Action, b.Delay)
-	respondResult(w, err)
+	switch b.Action {
+	case "sleep", "hibernate", "logoff", "screen_off":
+		// Answer first: these calls block until the PC wakes up or take the network down.
+		respondResult(w, nil)
+		if f, ok := w.(http.Flusher); ok {
+			f.Flush()
+		}
+		go func() {
+			time.Sleep(700 * time.Millisecond)
+			if err := system.Power(b.Action, b.Delay); err != nil {
+				log.Printf("power %s failed: %v", b.Action, err)
+			}
+		}()
+	default:
+		respondResult(w, system.Power(b.Action, b.Delay))
+	}
 }
 
 func (a *Agent) handleMedia(w http.ResponseWriter, r *http.Request) {

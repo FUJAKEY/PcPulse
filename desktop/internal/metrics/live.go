@@ -11,15 +11,20 @@ type Live struct {
 	TS    int64 `json:"ts"`
 	Admin bool  `json:"admin"`
 	LHM   bool  `json:"lhm"`
-	CPU   struct {
-		Name    string   `json:"name"`
-		TempC   *float64 `json:"tempC"`
-		PowerW  *float64 `json:"powerW"`
-		Voltage *float64 `json:"voltage"`
-		Mhz     *float64 `json:"mhz"`
-		LhmMhz  *float64 `json:"lhmMhz"`
-		BaseMhz *float64 `json:"baseMhz"`
-		Cores   []struct {
+	// PawnIO driver present; without it CPU temperature, power and per-core sensors are unavailable.
+	PawnIO bool `json:"pawnio"`
+	CPU    struct {
+		Name  string   `json:"name"`
+		TempC *float64 `json:"tempC"`
+		// TempApprox marks a board thermal-zone reading used when the CPU's own sensor is unavailable.
+		TempApprox bool      `json:"tempApprox"`
+		ThreadMhz  []float64 `json:"threadMhz"`
+		PowerW     *float64  `json:"powerW"`
+		Voltage    *float64  `json:"voltage"`
+		Mhz        *float64  `json:"mhz"`
+		LhmMhz     *float64  `json:"lhmMhz"`
+		BaseMhz    *float64  `json:"baseMhz"`
+		Cores      []struct {
 			N     string   `json:"n"`
 			Mhz   float64  `json:"mhz"`
 			TempC *float64 `json:"tempC"`

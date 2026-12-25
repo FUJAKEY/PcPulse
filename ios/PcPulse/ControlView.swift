@@ -159,6 +159,7 @@ struct ControlView: View {
 
     private func field(_ placeholder: String, _ text: Binding<String>) -> some View {
         TextField(placeholder, text: text, axis: .vertical).lineLimit(1...4)
+            .accessibilityIdentifier("controlField")
             .textInputAutocapitalization(.never).autocorrectionDisabled(true).foregroundColor(app.p.text)
             .padding(12).background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(app.p.card))
             .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(app.p.stroke, lineWidth: 1))

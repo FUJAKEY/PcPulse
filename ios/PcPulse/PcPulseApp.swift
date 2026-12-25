@@ -26,6 +26,8 @@ struct RootView: View {
             }
             ToastView()
         }
+        .keyboardDoneButton()
+        .onAppear { KeyboardDismisser.shared.install() }
         .fullScreenCover(isPresented: $app.addingPc) { OnboardingView(canClose: true).environmentObject(app).preferredColorScheme(app.p.scheme) }
     }
 }

@@ -15,6 +15,7 @@ import (
 	"os"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"pcpulse/internal/certs"
@@ -31,6 +32,10 @@ type Shell interface {
 	Quit()
 	FirewallStatus() (ok bool, detail string)
 	FixFirewall() error
+	// InstallSensorDriver starts the installation of the PawnIO sensor driver (the user sees and confirms it).
+	// manual is true when it could only open the download page.
+	InstallSensorDriver() (manual bool, err error)
+	SensorDriverInstalled() bool
 	SetAutostart(on bool) error
 	AutostartEnabled() bool
 	RestartAsAdmin() error
@@ -62,6 +67,8 @@ type Agent struct {
 	sessions  map[*session]struct{}
 	listenErr string
 	ui        *uiServer
+
+	driverWatch atomic.Bool
 }
 
 func New(version string, cfg *config.Store, cert *certs.Identity, col *metrics.Collector, hw *metrics.HWInfo, src metrics.SensorSource, logs *LogBuffer) *Agent {

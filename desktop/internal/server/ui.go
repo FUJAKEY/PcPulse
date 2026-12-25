@@ -96,6 +96,19 @@ func (a *Agent) StartUI() (string, error) {
 		}
 		writeJSON(w, 200, map[string]any{"ok": true})
 	})
+	g("POST /ui/driver/install", func(w http.ResponseWriter, r *http.Request) {
+		if a.Shell == nil {
+			apiErr(w, 400, "unsupported", "n/a")
+			return
+		}
+		manual, err := a.Shell.InstallSensorDriver()
+		if err != nil {
+			apiErr(w, 500, "failed", err.Error())
+			return
+		}
+		a.watchDriverInstall()
+		writeJSON(w, 200, map[string]any{"ok": true, "manual": manual})
+	})
 	g("GET /ui/firewall", func(w http.ResponseWriter, r *http.Request) { writeJSON(w, 200, u.firewall()) })
 	g("POST /ui/chrome", func(w http.ResponseWriter, r *http.Request) {
 		var b struct {
@@ -171,6 +184,27 @@ func (a *Agent) StartUI() (string, error) {
 	info, _ := json.Marshal(map[string]any{"port": u.port, "key": u.secret, "pid": os.Getpid()})
 	_ = os.WriteFile(filepath.Join(a.Cfg.Dir, "instance.json"), info, 0o600)
 	return fmt.Sprintf("http://127.0.0.1:%d/?k=%s", u.port, u.secret), nil
+}
+
+// watchDriverInstall waits for the sensor driver to appear and then restarts the sensor helper so it gets picked up.
+func (a *Agent) watchDriverInstall() {
+	if !a.driverWatch.CompareAndSwap(false, true) {
+		return
+	}
+	go func() {
+		defer a.driverWatch.Store(false)
+		for i := 0; i < 200; i++ { // up to 10 minutes
+			time.Sleep(3 * time.Second)
+			if a.Shell.SensorDriverInstalled() {
+				time.Sleep(3 * time.Second) // let the installer finish
+				s := a.Cfg.Settings()
+				a.Src.Stop()
+				a.Src.Start(s.UpdateIntervalMs, s.AdvancedSensors)
+				log.Printf("sensor driver installed, sensors restarted")
+				return
+			}
+		}
+	}()
 }
 
 func (a *Agent) StopUI() {

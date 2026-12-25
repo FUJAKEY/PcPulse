@@ -202,6 +202,7 @@ func (c *Collector) sample() Snapshot {
 			s.CPU.Name = live.CPU.Name
 		}
 		s.CPU.TempC, s.CPU.PowerW, s.CPU.Voltage = fp(live.CPU.TempC), fp(live.CPU.PowerW), fp(live.CPU.Voltage)
+		s.CPU.TempApprox = live.CPU.TempApprox
 		if live.CPU.Mhz != nil {
 			s.CPU.Mhz = fp(live.CPU.Mhz)
 		}
@@ -221,6 +222,11 @@ func (c *Collector) sample() Snapshot {
 				}
 				s.CPU.Cores[i].Mhz = F(live.CPU.Cores[k].Mhz)
 				s.CPU.Cores[i].TempC = fp(live.CPU.Cores[k].TempC)
+			}
+		} else if len(live.CPU.ThreadMhz) == len(s.CPU.Cores) {
+			// no driver: per-thread clocks from the Windows performance counters
+			for i := range s.CPU.Cores {
+				s.CPU.Cores[i].Mhz = F(live.CPU.ThreadMhz[i])
 			}
 		}
 	}
@@ -267,7 +273,7 @@ func (c *Collector) sample() Snapshot {
 	// ---- sensors-derived extras
 	st := SensorStatus{Helper: live != nil}
 	if live != nil {
-		st.Admin, st.LHM = live.Admin, live.LHM
+		st.Admin, st.LHM, st.Driver = live.Admin, live.LHM, live.PawnIO
 		for _, d := range live.Storage {
 			s.Storage = append(s.Storage, StorageSensor{Name: d.Name, TempC: fp(d.TempC), LifeLeft: fp(d.LifeLeft), ReadMBs: fp(d.ReadMBs), WriteMBs: fp(d.WriteMBs)})
 		}

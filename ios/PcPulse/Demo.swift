@@ -59,7 +59,20 @@ enum Demo {
         var st = StorageSensor(); st.name = "Samsung 990 PRO 1TB"; st.tempC = 41; st.lifeLeftPct = 97
         m.storage = [st]
         m.sensors.helper = true; m.sensors.admin = true; m.sensors.lhm = true; m.sensors.hasCpuTemp = true; m.sensors.hasGpu = true
+        m.sensors.driver = true
+        if CommandLine.arguments.contains("-nodriver") { laptopWithoutDriver(&m) }
         return m
+    }
+
+    /// A thin laptop before the sensor driver is installed: integrated graphics, no CPU temperature or power.
+    static func laptopWithoutDriver(_ m: inout Metrics) {
+        m.cpu.name = "Intel Core i3-10110U"; m.cpu.load = 14; m.cpu.mhz = 2680; m.cpu.tempC = nil; m.cpu.powerW = nil
+        m.cpu.logical = 4; m.cpu.physical = 2
+        m.cpu.cores = (0..<4).map { i -> Core in var c = Core(); c.load = Double(8 + i * 5); c.mhz = 2400 + Double(i * 130); return c }
+        var g = Gpu(); g.name = "Intel(R) UHD Graphics"; g.vendor = "Intel"; g.integrated = true; g.load = 3; g.sharedUsedMB = 640
+        m.gpus = [g]
+        m.board = nil; m.storage = []
+        m.sensors.driver = false; m.sensors.hasCpuTemp = false
     }
 
     static func procs() -> [Proc] {
